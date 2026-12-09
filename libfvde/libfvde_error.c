@@ -78,7 +78,7 @@ int libfvde_error_sprint(
  */
 int libfvde_error_backtrace_fprint(
      libfvde_error_t *error,
-      FILE *stream )
+     FILE *stream )
 {
 	int print_count = 0;
 
