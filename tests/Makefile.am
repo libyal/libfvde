@@ -60,6 +60,7 @@ check_PROGRAMS = \
 	fvde_test_metadata \
 	fvde_test_metadata_block \
 	fvde_test_notify \
+	fvde_test_password \
 	fvde_test_physical_volume \
 	fvde_test_physical_volume_descriptor \
 	fvde_test_sector_data \
@@ -122,6 +123,8 @@ fvde_test_deflate_LDADD = \
 
 fvde_test_encrypted_metadata_SOURCES = \
 	fvde_test_encrypted_metadata.c \
+	fvde_test_libbfio.h \
+	fvde_test_libcaes.h \
 	fvde_test_libcdata.h \
 	fvde_test_libcerror.h \
 	fvde_test_libfvde.h \
@@ -130,6 +133,9 @@ fvde_test_encrypted_metadata_SOURCES = \
 	fvde_test_unused.h
 
 fvde_test_encrypted_metadata_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCAES_LIBADD@ \
+	@LIBCRYPTO_LIBADD@ \
 	@LIBCDATA_LIBADD@ \
 	../libfvde/libfvde.la \
 	@LIBCERROR_LIBADD@
@@ -148,6 +154,8 @@ fvde_test_encryption_context_LDADD = \
 
 fvde_test_encryption_context_plist_SOURCES = \
 	fvde_test_encryption_context_plist.c \
+	fvde_test_libbfio.h \
+	fvde_test_libcaes.h \
 	fvde_test_libcerror.h \
 	fvde_test_libfplist.h \
 	fvde_test_libfvde.h \
@@ -156,6 +164,9 @@ fvde_test_encryption_context_plist_SOURCES = \
 	fvde_test_unused.h
 
 fvde_test_encryption_context_plist_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCAES_LIBADD@ \
+	@LIBCRYPTO_LIBADD@ \
 	@LIBFPLIST_LIBADD@ \
 	@LIBFVALUE_LIBADD@ \
 	@LIBFGUID_LIBADD@ \
@@ -211,6 +222,8 @@ fvde_test_keyring_LDADD = \
 	@LIBCERROR_LIBADD@
 
 fvde_test_logical_volume_SOURCES = \
+	fvde_test_libbfio.h \
+	fvde_test_libcdata.h \
 	fvde_test_libcerror.h \
 	fvde_test_libfvde.h \
 	fvde_test_logical_volume.c \
@@ -219,10 +232,13 @@ fvde_test_logical_volume_SOURCES = \
 	fvde_test_unused.h
 
 fvde_test_logical_volume_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libfvde/libfvde.la \
 	@LIBCERROR_LIBADD@
 
 fvde_test_logical_volume_descriptor_SOURCES = \
+	fvde_test_libcdata.h \
 	fvde_test_libcerror.h \
 	fvde_test_libfvde.h \
 	fvde_test_logical_volume_descriptor.c \
@@ -231,10 +247,12 @@ fvde_test_logical_volume_descriptor_SOURCES = \
 	fvde_test_unused.h
 
 fvde_test_logical_volume_descriptor_LDADD = \
+	@LIBCDATA_LIBADD@ \
 	../libfvde/libfvde.la \
 	@LIBCERROR_LIBADD@
 
 fvde_test_metadata_SOURCES = \
+	fvde_test_libbfio.h \
 	fvde_test_libcerror.h \
 	fvde_test_libfvde.h \
 	fvde_test_macros.h \
@@ -243,6 +261,8 @@ fvde_test_metadata_SOURCES = \
 	fvde_test_unused.h
 
 fvde_test_metadata_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libfvde/libfvde.la \
 	@LIBCERROR_LIBADD@
 
@@ -266,6 +286,18 @@ fvde_test_notify_SOURCES = \
 	fvde_test_unused.h
 
 fvde_test_notify_LDADD = \
+	../libfvde/libfvde.la \
+	@LIBCERROR_LIBADD@
+
+fvde_test_password_SOURCES = \
+	fvde_test_libcerror.h \
+	fvde_test_libfvde.h \
+	fvde_test_macros.h \
+	fvde_test_memory.c fvde_test_memory.h \
+	fvde_test_password.c \
+	fvde_test_unused.h
+
+fvde_test_password_LDADD = \
 	../libfvde/libfvde.la \
 	@LIBCERROR_LIBADD@
 
@@ -294,6 +326,7 @@ fvde_test_physical_volume_descriptor_LDADD = \
 	@LIBCERROR_LIBADD@
 
 fvde_test_sector_data_SOURCES = \
+	fvde_test_libbfio.h \
 	fvde_test_libcerror.h \
 	fvde_test_libfvde.h \
 	fvde_test_macros.h \
@@ -302,10 +335,13 @@ fvde_test_sector_data_SOURCES = \
 	fvde_test_unused.h
 
 fvde_test_sector_data_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libfvde/libfvde.la \
 	@LIBCERROR_LIBADD@
 
 fvde_test_segment_descriptor_SOURCES = \
+	fvde_test_libcdata.h \
 	fvde_test_libcerror.h \
 	fvde_test_libfvde.h \
 	fvde_test_macros.h \
@@ -314,6 +350,7 @@ fvde_test_segment_descriptor_SOURCES = \
 	fvde_test_unused.h
 
 fvde_test_segment_descriptor_LDADD = \
+	@LIBCDATA_LIBADD@ \
 	../libfvde/libfvde.la \
 	@LIBCERROR_LIBADD@
 
@@ -370,6 +407,7 @@ fvde_test_volume_SOURCES = \
 	fvde_test_functions.c fvde_test_functions.h \
 	fvde_test_getopt.c fvde_test_getopt.h \
 	fvde_test_libbfio.h \
+	fvde_test_libcaes.h \
 	fvde_test_libcerror.h \
 	fvde_test_libclocale.h \
 	fvde_test_libcnotify.h \
@@ -382,6 +420,8 @@ fvde_test_volume_SOURCES = \
 
 fvde_test_volume_LDADD = \
 	@LIBBFIO_LIBADD@ \
+	@LIBCAES_LIBADD@ \
+	@LIBCRYPTO_LIBADD@ \
 	@LIBCPATH_LIBADD@ \
 	@LIBCFILE_LIBADD@ \
 	@LIBUNA_LIBADD@ \
@@ -395,6 +435,7 @@ fvde_test_volume_LDADD = \
 	@PTHREAD_LIBADD@
 
 fvde_test_volume_data_handle_SOURCES = \
+	fvde_test_libbfio.h \
 	fvde_test_libcerror.h \
 	fvde_test_libfvde.h \
 	fvde_test_macros.h \
@@ -403,10 +444,17 @@ fvde_test_volume_data_handle_SOURCES = \
 	fvde_test_volume_data_handle.c
 
 fvde_test_volume_data_handle_LDADD = \
+	@LIBFDATA_LIBADD@ \
+	@LIBFCACHE_LIBADD@ \
+	@LIBBFIO_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libfvde/libfvde.la \
 	@LIBCERROR_LIBADD@
 
 fvde_test_volume_group_SOURCES = \
+	fvde_test_libbfio.h \
+	fvde_test_libcdata.h \
 	fvde_test_libcerror.h \
 	fvde_test_libfvde.h \
 	fvde_test_macros.h \
@@ -415,6 +463,8 @@ fvde_test_volume_group_SOURCES = \
 	fvde_test_volume_group.c
 
 fvde_test_volume_group_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libfvde/libfvde.la \
 	@LIBCERROR_LIBADD@
 

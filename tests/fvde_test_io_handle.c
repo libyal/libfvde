@@ -429,9 +429,11 @@ int main(
 	 "libfvde_io_handle_clear",
 	 fvde_test_io_handle_clear );
 
-	/* TODO: add tests for libfvde_io_handle_read_sector */
+	/* TODO: add tests for libfvde_io_handle_read_sector
+	 */
 
-	/* TODO: add tests for libfvde_io_handle_read_logical_volume_header */
+	/* TODO: add tests for libfvde_io_handle_read_logical_volume_header
+	 */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFVDE_DLL_IMPORT ) */
 

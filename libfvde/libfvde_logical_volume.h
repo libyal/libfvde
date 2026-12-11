@@ -92,9 +92,9 @@ struct libfvde_internal_logical_volume
 	 */
 	uint8_t is_locked;
 
-        /* The keyring
+	/* The keyring
 	 */
-        libfvde_keyring_t *keyring;
+	libfvde_keyring_t *keyring;
 
 	/* Value to indicate the volume master key is set
 	 */
@@ -104,7 +104,7 @@ struct libfvde_internal_logical_volume
 	 */
 	uint8_t *user_password;
 
-        /* User password size
+	/* User password size
 	 */
 	size_t user_password_size;
 
@@ -112,7 +112,7 @@ struct libfvde_internal_logical_volume
 	 */
 	uint8_t *recovery_password;
 
-        /* Recovery password size
+	/* Recovery password size
 	 */
 	size_t recovery_password_size;
 

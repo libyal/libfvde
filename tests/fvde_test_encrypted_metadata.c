@@ -20,13 +20,18 @@
  */
 
 #include <common.h>
+#include <byte_stream.h>
 #include <file_stream.h>
+#include <memory.h>
+#include <narrow_string.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
 #endif
 
+#include "fvde_test_libbfio.h"
+#include "fvde_test_libcaes.h"
 #include "fvde_test_libcdata.h"
 #include "fvde_test_libcerror.h"
 #include "fvde_test_libfvde.h"
@@ -34,8 +39,11 @@
 #include "fvde_test_memory.h"
 #include "fvde_test_unused.h"
 
+#include "../libfvde/libfvde_checksum.h"
 #include "../libfvde/libfvde_encrypted_metadata.h"
+#include "../libfvde/libfvde_encryption_context_plist.h"
 #include "../libfvde/libfvde_io_handle.h"
+#include "../libfvde/libfvde_keyring.h"
 #include "../libfvde/libfvde_logical_volume_descriptor.h"
 
 uint8_t fvde_test_encrypted_metadata_block_data_0x0010[ 368 ] = {
@@ -492,7 +500,8 @@ uint8_t fvde_test_encrypted_metadata_block_data_0x0022[ 112 ] = {
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
 
-/* TODO: add tests for libfvde_encrypted_metadata_read_type_0x0024 */
+/* TODO: add tests for libfvde_encrypted_metadata_read_type_0x0024
+ */
 
 uint8_t fvde_test_encrypted_metadata_block_data_0x0025[ 1408 ] = {
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x39, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -594,7 +603,8 @@ uint8_t fvde_test_encrypted_metadata_block_data_0x0205[ 64 ] = {
 	0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
 
-/* TODO: add tests for libfvde_encrypted_metadata_read_type_0x0304 */
+/* TODO: add tests for libfvde_encrypted_metadata_read_type_0x0304
+ */
 
 uint8_t fvde_test_encrypted_metadata_block_data_0x0305[ 64 ] = {
 	0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -602,7 +612,8 @@ uint8_t fvde_test_encrypted_metadata_block_data_0x0305[ 64 ] = {
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
 
-/* TODO: add tests for libfvde_encrypted_metadata_read_type_0x0404 */
+/* TODO: add tests for libfvde_encrypted_metadata_read_type_0x0404
+ */
 
 uint8_t fvde_test_encrypted_metadata_block_data_0x0405[ 400 ] = {
 	0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -4194,12 +4205,140 @@ on_error:
 	return( 0 );
 }
 
-/* Tests the libfvde_encrypted_metadata_read_from_file_io_handle function
+/* Helper to pack and encrypt an 8192-byte metadata block into a buffer
  * Returns 1 if successful or 0 if not
  */
-int fvde_test_encrypted_metadata_read_from_file_io_handle(
+int fvde_test_encrypted_metadata_pack_block(
+     uint8_t *encrypted_buffer,
+     uint64_t block_number,
+     uint16_t block_type,
+     const uint8_t *payload_data,
+     size_t payload_data_size,
+     int is_lvf_wiped,
+     libcaes_tweaked_context_t *caes_context )
+{
+	uint8_t plain_block[ 8192 ];
+	uint8_t tweak_value[ 16 ];
+
+	libcerror_error_t *error = NULL;
+	uint32_t checksum        = 0;
+	int result               = 0;
+
+	memory_set(
+	 plain_block,
+	 0,
+	 8192 );
+
+	if( is_lvf_wiped != 0 )
+	{
+		memory_copy(
+		 plain_block,
+		 "LVFwiped",
+		 8 );
+
+		byte_stream_copy_from_uint32_little_endian(
+		 &( plain_block[ 48 ] ),
+		 8192 );
+	}
+	else
+	{
+		byte_stream_copy_from_uint32_little_endian(
+		 &( plain_block[ 4 ] ),
+		 0xffffffffUL );
+
+		byte_stream_copy_from_uint16_little_endian(
+		 &( plain_block[ 8 ] ),
+		 1 );
+
+		byte_stream_copy_from_uint16_little_endian(
+		 &( plain_block[ 10 ] ),
+		 block_type );
+
+		byte_stream_copy_from_uint64_little_endian(
+		 &( plain_block[ 16 ] ),
+		 (uint64_t) 1 );
+
+		byte_stream_copy_from_uint64_little_endian(
+		 &( plain_block[ 24 ] ),
+		 block_number );
+
+		byte_stream_copy_from_uint32_little_endian(
+		 &( plain_block[ 48 ] ),
+		 8192 );
+
+		if( ( payload_data != NULL )
+		 && ( payload_data_size > 0 ) )
+		{
+			memory_copy(
+			 &( plain_block[ 64 ] ),
+			 payload_data,
+			 payload_data_size );
+		}
+		result = libfvde_checksum_calculate_weak_crc32(
+		          &checksum,
+		          &( plain_block[ 8 ] ),
+		          8192 - 8,
+		          0xffffffffUL,
+		          &error );
+
+		FVDE_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		byte_stream_copy_from_uint32_little_endian(
+		 plain_block,
+		 checksum );
+	}
+	memory_set(
+	 tweak_value,
+	 0,
+	 16 );
+
+	byte_stream_copy_from_uint64_little_endian(
+	 tweak_value,
+	 block_number );
+
+	result = libcaes_crypt_xts(
+	          caes_context,
+	          LIBCAES_CRYPT_MODE_ENCRYPT,
+	          tweak_value,
+	          16,
+	          plain_block,
+	          8192,
+	          &( encrypted_buffer[ block_number * 8192 ] ),
+	          8192,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfvde_encrypted_metadata_read_type_0x0024 function
+ * Returns 1 if successful or 0 if not
+ */
+int fvde_test_encrypted_metadata_read_type_0x0024(
      void )
 {
+	uint8_t zlib_dict_data[ 18 ] = {
+		0x78, 0x9c, 0xb3, 0x49, 0xc9, 0x4c, 0x2e, 0xb1, 0xb3, 0xd1, 0x07, 0x53, 0x0c, 0x00, 0x23, 0x3f,
+		0x04, 0x6c };
+	uint8_t zlib_notdict_data[ 15 ] = {
+		0x78, 0x9c, 0xf3, 0xf3, 0x0f, 0x89, 0xf0, 0xf5, 0x61, 0x00, 0x00, 0x08, 0x86, 0x01, 0xe3 };
+	uint8_t block_data[ 64 ];
+
 	libcerror_error_t *error                         = NULL;
 	libfvde_encrypted_metadata_t *encrypted_metadata = NULL;
 	int result                                       = 0;
@@ -4215,50 +4354,129 @@ int fvde_test_encrypted_metadata_read_from_file_io_handle(
 	 result,
 	 1 );
 
+	/* Test with compressed_data == NULL (no-op returns 1)
+	 */
+	memory_set(
+	 block_data,
+	 0,
+	 64 );
+
+	result = libfvde_encrypted_metadata_read_type_0x0024(
+	          encrypted_metadata,
+	          5,
+	          block_data,
+	          64,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular case: decompressing zlib "<dict></dict>\0"
+	 */
+	encrypted_metadata->compressed_data = (uint8_t *) memory_allocate(
+	                                                   64 );
+
 	FVDE_TEST_ASSERT_IS_NOT_NULL(
-	 "encrypted_metadata",
-	 encrypted_metadata );
+	 "encrypted_metadata->compressed_data",
+	 encrypted_metadata->compressed_data );
+
+	encrypted_metadata->compressed_data_size              = 64;
+	encrypted_metadata->compressed_data_offset            = 0;
+	encrypted_metadata->uncompressed_data_size            = 16;
+	encrypted_metadata->compressed_data_object_identifier = 5;
+
+	byte_stream_copy_from_uint64_little_endian(
+	 &( block_data[ 0 ] ),
+	 (uint64_t) 0 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( block_data[ 8 ] ),
+	 18 );
+
+	memory_copy(
+	 &( block_data[ 16 ] ),
+	 zlib_dict_data,
+	 18 );
+
+	result = libfvde_encrypted_metadata_read_type_0x0024(
+	          encrypted_metadata,
+	          5,
+	          block_data,
+	          64,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "encrypted_metadata->encryption_context_plist_data",
+	 encrypted_metadata->encryption_context_plist_data );
 
 	FVDE_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
+	 "encrypted_metadata->compressed_data",
+	 encrypted_metadata->compressed_data );
+
+	/* Test regular case: non-<dict decompressed data
+	 */
+	encrypted_metadata->compressed_data = (uint8_t *) memory_allocate(
+	                                                   64 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "encrypted_metadata->compressed_data",
+	 encrypted_metadata->compressed_data );
+
+	encrypted_metadata->compressed_data_size              = 64;
+	encrypted_metadata->compressed_data_offset            = 0;
+	encrypted_metadata->uncompressed_data_size            = 16;
+	encrypted_metadata->compressed_data_object_identifier = 6;
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( block_data[ 8 ] ),
+	 15 );
+
+	memory_copy(
+	 &( block_data[ 16 ] ),
+	 zlib_notdict_data,
+	 15 );
+
+	result = libfvde_encrypted_metadata_read_type_0x0024(
+	          encrypted_metadata,
+	          6,
+	          block_data,
+	          64,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
 	/* Test error cases
 	 */
-	result = libfvde_encrypted_metadata_read_from_file_io_handle(
+	result = libfvde_encrypted_metadata_read_type_0x0024(
 	          NULL,
-	          NULL,
-	          NULL,
-	          0,
-	          0,
-	          NULL,
-	          0,
-	          NULL,
-	          0,
+	          5,
+	          block_data,
+	          64,
 	          &error );
 
 	FVDE_TEST_ASSERT_EQUAL_INT(
 	 "result",
 	 result,
 	 -1 );
-
-	FVDE_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
 
 	libcerror_error_free(
 	 &error );
 
-	result = libfvde_encrypted_metadata_read_from_file_io_handle(
+	result = libfvde_encrypted_metadata_read_type_0x0024(
 	          encrypted_metadata,
+	          5,
 	          NULL,
-	          NULL,
-	          0,
-	          0,
-	          NULL,
-	          0,
-	          NULL,
-	          0,
+	          64,
 	          &error );
 
 	FVDE_TEST_ASSERT_EQUAL_INT(
@@ -4266,9 +4484,83 @@ int fvde_test_encrypted_metadata_read_from_file_io_handle(
 	 result,
 	 -1 );
 
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_encrypted_metadata_read_type_0x0024(
+	          encrypted_metadata,
+	          5,
+	          block_data,
+	          8,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_encrypted_metadata_read_type_0x0024(
+	          encrypted_metadata,
+	          5,
+	          block_data,
+	          (size_t) SSIZE_MAX + 1,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test object_identifier mismatch and invalid compressed data
+	 */
+	encrypted_metadata->compressed_data = (uint8_t *) memory_allocate(
+	                                                   64 );
+
 	FVDE_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
+	 "encrypted_metadata->compressed_data",
+	 encrypted_metadata->compressed_data );
+
+	encrypted_metadata->compressed_data_size              = 64;
+	encrypted_metadata->compressed_data_offset            = 0;
+	encrypted_metadata->uncompressed_data_size            = 16;
+	encrypted_metadata->compressed_data_object_identifier = 10;
+
+	result = libfvde_encrypted_metadata_read_type_0x0024(
+	          encrypted_metadata,
+	          99,
+	          block_data,
+	          64,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( block_data[ 8 ] ),
+	 100 );
+
+	result = libfvde_encrypted_metadata_read_type_0x0024(
+	          encrypted_metadata,
+	          10,
+	          block_data,
+	          64,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
 
 	libcerror_error_free(
 	 &error );
@@ -4284,13 +4576,1624 @@ int fvde_test_encrypted_metadata_read_from_file_io_handle(
 	 result,
 	 1 );
 
-	FVDE_TEST_ASSERT_IS_NULL(
-	 "encrypted_metadata",
-	 encrypted_metadata );
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( encrypted_metadata != NULL )
+	{
+		libfvde_encrypted_metadata_free(
+		 &encrypted_metadata,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfvde_encrypted_metadata_read_type_0x0304 function
+ * Returns 1 if successful or 0 if not
+ */
+int fvde_test_encrypted_metadata_read_type_0x0304(
+     void )
+{
+	uint8_t block_data[ 96 ];
+
+	libcerror_error_t *error                         = NULL;
+	libfvde_encrypted_metadata_t *encrypted_metadata = NULL;
+	int result                                       = 0;
+
+	/* Initialize test
+	 */
+	result = libfvde_encrypted_metadata_initialize(
+	          &encrypted_metadata,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	memory_set(
+	 block_data,
+	 0,
+	 96 );
+
+	/* 2 entries of 40 bytes each
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 &( block_data[ 0 ] ),
+	 2 );
+
+	byte_stream_copy_from_uint64_little_endian(
+	 &( block_data[ 8 + 8 ] ),
+	 (uint64_t) 0 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( block_data[ 8 + 16 ] ),
+	 4 );
+
+	byte_stream_copy_from_uint64_little_endian(
+	 &( block_data[ 8 + 32 ] ),
+	 (uint64_t) 10 );
+
+	byte_stream_copy_from_uint64_little_endian(
+	 &( block_data[ 48 + 8 ] ),
+	 (uint64_t) 4 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( block_data[ 48 + 16 ] ),
+	 2 );
+
+	byte_stream_copy_from_uint64_little_endian(
+	 &( block_data[ 48 + 32 ] ),
+	 ( (uint64_t) 1 << 48 ) | 20 );
+
+	/* Test regular case
+	 */
+	result = libfvde_encrypted_metadata_read_type_0x0304(
+	          encrypted_metadata,
+	          block_data,
+	          96,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
 	FVDE_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
+	/* Test overlapping segment error
+	 */
+	byte_stream_copy_from_uint64_little_endian(
+	 &( block_data[ 48 + 8 ] ),
+	 (uint64_t) 0 );
+
+	result = libfvde_encrypted_metadata_read_type_0x0304(
+	          encrypted_metadata,
+	          block_data,
+	          96,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error cases
+	 */
+	result = libfvde_encrypted_metadata_read_type_0x0304(
+	          NULL,
+	          block_data,
+	          96,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_encrypted_metadata_read_type_0x0304(
+	          encrypted_metadata,
+	          NULL,
+	          96,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_encrypted_metadata_read_type_0x0304(
+	          encrypted_metadata,
+	          block_data,
+	          4,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( block_data[ 0 ] ),
+	 100 );
+
+	result = libfvde_encrypted_metadata_read_type_0x0304(
+	          encrypted_metadata,
+	          block_data,
+	          96,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfvde_encrypted_metadata_free(
+	          &encrypted_metadata,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( encrypted_metadata != NULL )
+	{
+		libfvde_encrypted_metadata_free(
+		 &encrypted_metadata,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfvde_encrypted_metadata_read_type_0x0404 function
+ * Returns 1 if successful or 0 if not
+ */
+int fvde_test_encrypted_metadata_read_type_0x0404(
+     void )
+{
+	uint8_t block_data[ 64 ];
+
+	libcerror_error_t *error                         = NULL;
+	libfvde_encrypted_metadata_t *encrypted_metadata = NULL;
+	libfvde_io_handle_t *io_handle                   = NULL;
+	int result                                       = 0;
+
+	/* Initialize test
+	 */
+	result = libfvde_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfvde_encrypted_metadata_initialize(
+	          &encrypted_metadata,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	memory_set(
+	 block_data,
+	 0,
+	 64 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( block_data[ 0 ] ),
+	 1 );
+
+	/* Test regular case
+	 */
+	result = libfvde_encrypted_metadata_read_type_0x0404(
+	          encrypted_metadata,
+	          io_handle,
+	          block_data,
+	          64,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfvde_encrypted_metadata_read_type_0x0404(
+	          NULL,
+	          io_handle,
+	          block_data,
+	          64,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_encrypted_metadata_read_type_0x0404(
+	          encrypted_metadata,
+	          NULL,
+	          block_data,
+	          64,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_encrypted_metadata_read_type_0x0404(
+	          encrypted_metadata,
+	          io_handle,
+	          NULL,
+	          64,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_encrypted_metadata_read_type_0x0404(
+	          encrypted_metadata,
+	          io_handle,
+	          block_data,
+	          4,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( block_data[ 0 ] ),
+	 100 );
+
+	result = libfvde_encrypted_metadata_read_type_0x0404(
+	          encrypted_metadata,
+	          io_handle,
+	          block_data,
+	          64,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfvde_encrypted_metadata_free(
+	          &encrypted_metadata,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfvde_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( encrypted_metadata != NULL )
+	{
+		libfvde_encrypted_metadata_free(
+		 &encrypted_metadata,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libfvde_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfvde_encrypted_metadata_read_type_0x0605 function
+ * Returns 1 if successful or 0 if not
+ */
+int fvde_test_encrypted_metadata_read_type_0x0605(
+     void )
+{
+	uint8_t block_data[ 64 ];
+
+	libcerror_error_t *error                         = NULL;
+	libfvde_encrypted_metadata_t *encrypted_metadata = NULL;
+	int result                                       = 0;
+
+	/* Initialize test
+	 */
+	result = libfvde_encrypted_metadata_initialize(
+	          &encrypted_metadata,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	memory_set(
+	 block_data,
+	 0,
+	 64 );
+
+	/* Test regular case
+	 */
+	result = libfvde_encrypted_metadata_read_type_0x0605(
+	          encrypted_metadata,
+	          block_data,
+	          64,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test error cases
+	 */
+	result = libfvde_encrypted_metadata_read_type_0x0605(
+	          NULL,
+	          block_data,
+	          64,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_encrypted_metadata_read_type_0x0605(
+	          encrypted_metadata,
+	          NULL,
+	          64,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_encrypted_metadata_read_type_0x0605(
+	          encrypted_metadata,
+	          block_data,
+	          16,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfvde_encrypted_metadata_free(
+	          &encrypted_metadata,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( encrypted_metadata != NULL )
+	{
+		libfvde_encrypted_metadata_free(
+		 &encrypted_metadata,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfvde_encrypted_metadata_read_from_file_io_handle function
+ * Returns 1 if successful or 0 if not
+ */
+int fvde_test_encrypted_metadata_read_from_file_io_handle(
+     void )
+{
+	uint8_t key[ 16 ] = {
+		0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07,
+		0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f };
+	uint8_t tweak_key[ 16 ] = {
+		0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17,
+		0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f };
+	uint8_t zero_payload[ 64 ];
+
+	libbfio_handle_t *file_io_handle                 = NULL;
+	libcaes_tweaked_context_t *caes_context          = NULL;
+	libcerror_error_t *error                         = NULL;
+	libfvde_encrypted_metadata_t *encrypted_metadata = NULL;
+	libfvde_io_handle_t *io_handle                   = NULL;
+	uint8_t *encrypted_buffer                        = NULL;
+	size_t encrypted_buffer_size                     = 27 * 8192;
+	int result                                       = 0;
+
+	/* Initialize test
+	 */
+	result = libfvde_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	io_handle->block_size = 4096;
+
+	result = libfvde_encrypted_metadata_initialize(
+	          &encrypted_metadata,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libcaes_tweaked_context_initialize(
+	          &caes_context,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libcaes_tweaked_context_set_keys(
+	          caes_context,
+	          LIBCAES_CRYPT_MODE_ENCRYPT,
+	          key,
+	          128,
+	          tweak_key,
+	          128,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	encrypted_buffer = (uint8_t *) memory_allocate(
+	                                encrypted_buffer_size );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "encrypted_buffer",
+	 encrypted_buffer );
+
+	memory_set(
+	 encrypted_buffer,
+	 0,
+	 encrypted_buffer_size );
+
+	memory_set(
+	 zero_payload,
+	 0,
+	 64 );
+
+	/* Pack encrypted metadata blocks covering every supported block type,
+	 * an unknown block type, an LVFwiped block, and a trailing empty block
+	 */
+	result = fvde_test_encrypted_metadata_pack_block(
+	          encrypted_buffer, 0, 0x0010, fvde_test_encrypted_metadata_block_data_0x0010, 368, 0, caes_context );
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fvde_test_encrypted_metadata_pack_block(
+	          encrypted_buffer, 1, 0x0011, fvde_test_encrypted_metadata_block_data_0x0011, 464, 0, caes_context );
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fvde_test_encrypted_metadata_pack_block(
+	          encrypted_buffer, 2, 0x0012, fvde_test_encrypted_metadata_block_data_0x0012, 448, 0, caes_context );
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fvde_test_encrypted_metadata_pack_block(
+	          encrypted_buffer, 3, 0x0013, fvde_test_encrypted_metadata_block_data_0x0013, 256, 0, caes_context );
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fvde_test_encrypted_metadata_pack_block(
+	          encrypted_buffer, 4, 0x0014, fvde_test_encrypted_metadata_block_data_0x0014, 176, 0, caes_context );
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fvde_test_encrypted_metadata_pack_block(
+	          encrypted_buffer, 5, 0x0016, fvde_test_encrypted_metadata_block_data_0x0016, 128, 0, caes_context );
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fvde_test_encrypted_metadata_pack_block(
+	          encrypted_buffer, 6, 0x0017, fvde_test_encrypted_metadata_block_data_0x0017, 1552, 0, caes_context );
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fvde_test_encrypted_metadata_pack_block(
+	          encrypted_buffer, 7, 0x0018, fvde_test_encrypted_metadata_block_data_0x0018, 64, 0, caes_context );
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fvde_test_encrypted_metadata_pack_block(
+	          encrypted_buffer, 8, 0x0105, fvde_test_encrypted_metadata_block_data_0x0105, 32, 0, caes_context );
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fvde_test_encrypted_metadata_pack_block(
+	          encrypted_buffer, 9, 0x0019, fvde_test_encrypted_metadata_block_data_0x0019, 2192, 0, caes_context );
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fvde_test_encrypted_metadata_pack_block(
+	          encrypted_buffer, 10, 0x001a, fvde_test_encrypted_metadata_block_data_0x001a, 896, 0, caes_context );
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fvde_test_encrypted_metadata_pack_block(
+	          encrypted_buffer, 11, 0x001c, fvde_test_encrypted_metadata_block_data_0x001c, 64, 0, caes_context );
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fvde_test_encrypted_metadata_pack_block(
+	          encrypted_buffer, 12, 0x001d, fvde_test_encrypted_metadata_block_data_0x001d, 64, 0, caes_context );
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fvde_test_encrypted_metadata_pack_block(
+	          encrypted_buffer, 13, 0x0021, fvde_test_encrypted_metadata_block_data_0x0021, 32, 0, caes_context );
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fvde_test_encrypted_metadata_pack_block(
+	          encrypted_buffer, 14, 0x0022, fvde_test_encrypted_metadata_block_data_0x0022, 112, 0, caes_context );
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fvde_test_encrypted_metadata_pack_block(
+	          encrypted_buffer, 15, 0x0024, zero_payload, 64, 0, caes_context );
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fvde_test_encrypted_metadata_pack_block(
+	          encrypted_buffer, 16, 0x0025, fvde_test_encrypted_metadata_block_data_0x0025, 1408, 0, caes_context );
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fvde_test_encrypted_metadata_pack_block(
+	          encrypted_buffer, 17, 0x0205, fvde_test_encrypted_metadata_block_data_0x0205, 64, 0, caes_context );
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fvde_test_encrypted_metadata_pack_block(
+	          encrypted_buffer, 18, 0x0304, zero_payload, 64, 0, caes_context );
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fvde_test_encrypted_metadata_pack_block(
+	          encrypted_buffer, 19, 0x0305, fvde_test_encrypted_metadata_block_data_0x0305, 64, 0, caes_context );
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fvde_test_encrypted_metadata_pack_block(
+	          encrypted_buffer, 20, 0x0404, zero_payload, 64, 0, caes_context );
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fvde_test_encrypted_metadata_pack_block(
+	          encrypted_buffer, 21, 0x0405, fvde_test_encrypted_metadata_block_data_0x0405, 400, 0, caes_context );
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fvde_test_encrypted_metadata_pack_block(
+	          encrypted_buffer, 22, 0x0505, fvde_test_encrypted_metadata_block_data_0x0505, 48, 0, caes_context );
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fvde_test_encrypted_metadata_pack_block(
+	          encrypted_buffer, 23, 0x0605, zero_payload, 64, 0, caes_context );
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fvde_test_encrypted_metadata_pack_block(
+	          encrypted_buffer, 24, 0xffff, zero_payload, 64, 0, caes_context );
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fvde_test_encrypted_metadata_pack_block(
+	          encrypted_buffer, 25, 0, NULL, 0, 1, caes_context );
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+	/* Block 26 remains all zeros (empty block)
+	 */
+
+	result = libcaes_tweaked_context_free(
+	          &caes_context,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_memory_range_initialize(
+	          &file_io_handle,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_memory_range_set(
+	          file_io_handle,
+	          encrypted_buffer,
+	          encrypted_buffer_size,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_handle_open(
+	          file_io_handle,
+	          LIBBFIO_OPEN_READ,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular case
+	 */
+	result = libfvde_encrypted_metadata_read_from_file_io_handle(
+	          encrypted_metadata,
+	          io_handle,
+	          file_io_handle,
+	          0,
+	          (uint64_t) encrypted_buffer_size,
+	          key,
+	          128,
+	          tweak_key,
+	          128,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfvde_encrypted_metadata_read_from_file_io_handle(
+	          NULL,
+	          io_handle,
+	          file_io_handle,
+	          0,
+	          8192,
+	          key,
+	          128,
+	          tweak_key,
+	          128,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_encrypted_metadata_read_from_file_io_handle(
+	          encrypted_metadata,
+	          NULL,
+	          file_io_handle,
+	          0,
+	          8192,
+	          key,
+	          128,
+	          tweak_key,
+	          128,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_encrypted_metadata_read_from_file_io_handle(
+	          encrypted_metadata,
+	          io_handle,
+	          file_io_handle,
+	          0,
+	          0,
+	          key,
+	          128,
+	          tweak_key,
+	          128,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_encrypted_metadata_read_from_file_io_handle(
+	          encrypted_metadata,
+	          io_handle,
+	          NULL,
+	          0,
+	          8192,
+	          key,
+	          128,
+	          tweak_key,
+	          128,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_encrypted_metadata_read_from_file_io_handle(
+	          encrypted_metadata,
+	          io_handle,
+	          file_io_handle,
+	          0,
+	          8192,
+	          NULL,
+	          128,
+	          tweak_key,
+	          128,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libbfio_handle_close(
+	          file_io_handle,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libbfio_handle_free(
+	          &file_io_handle,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	memory_free(
+	 encrypted_buffer );
+
+	encrypted_buffer = NULL;
+
+	result = libfvde_encrypted_metadata_free(
+	          &encrypted_metadata,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfvde_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( caes_context != NULL )
+	{
+		libcaes_tweaked_context_free(
+		 &caes_context,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	if( encrypted_buffer != NULL )
+	{
+		memory_free(
+		 encrypted_buffer );
+	}
+	if( encrypted_metadata != NULL )
+	{
+		libfvde_encrypted_metadata_free(
+		 &encrypted_metadata,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libfvde_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfvde_encrypted_metadata_get_volume_master_key function
+ * Returns 1 if successful or 0 if not
+ */
+int fvde_test_encrypted_metadata_get_volume_master_key(
+     void )
+{
+	uint8_t expected_vmk[ 16 ] = {
+		0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37,
+		0x38, 0x39, 0x3a, 0x3b, 0x3c, 0x3d, 0x3e, 0x3f };
+	const char *plist_xml =
+		"<dict>"
+		"<key>CryptoUsers</key><array><dict>"
+		"<key>PassphraseWrappedKEKStruct</key><data>"
+		"AwAAABAAAAAQERITFBUWFxgZGhscHR4fEAAAABgAAAACL90n/jToNGWUes4oiF+/"
+		"MxytKxbrRK8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+		"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+		"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+		"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+		"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+		"</data></dict></array>"
+		"<key>WrappedVolumeKeys</key><array>"
+		"<dict></dict>"
+		"<dict><key>KEKWrappedVolumeKeyStruct</key><data>"
+		"AAAAAAAAAAAc3M1yDqnm6ATVIxO0l9yi8xX5eKxkNAIAAAAAAAAAAAAAAAAAAAAA"
+		"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+		"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+		"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+		"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+		"AAAAAAAAAAAAAAAAAAAAAA=="
+		"</data></dict></array>"
+		"</dict>";
+
+	libcerror_error_t *error                                     = NULL;
+	libfvde_encrypted_metadata_t *encrypted_metadata             = NULL;
+	libfvde_encryption_context_plist_t *encryption_context_plist = NULL;
+	libfvde_keyring_t *keyring                                   = NULL;
+	size_t plist_xml_size                                        = 0;
+	int result                                                   = 0;
+
+	/* Initialize test
+	 */
+	result = libfvde_encrypted_metadata_initialize(
+	          &encrypted_metadata,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfvde_encryption_context_plist_initialize(
+	          &encryption_context_plist,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	plist_xml_size = narrow_string_length(
+	                  plist_xml ) + 1;
+
+	result = libfvde_encryption_context_plist_set_data(
+	          encryption_context_plist,
+	          (const uint8_t *) plist_xml,
+	          plist_xml_size,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfvde_keyring_initialize(
+	          &keyring,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test with user password
+	 */
+	result = libfvde_encrypted_metadata_get_volume_master_key(
+	          encrypted_metadata,
+	          encryption_context_plist,
+	          keyring,
+	          (const uint8_t *) "testpass",
+	          8,
+	          NULL,
+	          0,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = memory_compare(
+	          keyring->volume_master_key,
+	          expected_vmk,
+	          16 );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test with recovery password
+	 */
+	memory_set(
+	 keyring->volume_master_key,
+	 0,
+	 16 );
+
+	result = libfvde_encrypted_metadata_get_volume_master_key(
+	          encrypted_metadata,
+	          encryption_context_plist,
+	          keyring,
+	          NULL,
+	          0,
+	          (const uint8_t *) "testpass",
+	          8,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = memory_compare(
+	          keyring->volume_master_key,
+	          expected_vmk,
+	          16 );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test with wrong password (returns 0)
+	 */
+	result = libfvde_encrypted_metadata_get_volume_master_key(
+	          encrypted_metadata,
+	          encryption_context_plist,
+	          keyring,
+	          (const uint8_t *) "wrong",
+	          5,
+	          NULL,
+	          0,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test with no passwords (returns 0)
+	 */
+	result = libfvde_encrypted_metadata_get_volume_master_key(
+	          encrypted_metadata,
+	          encryption_context_plist,
+	          keyring,
+	          NULL,
+	          0,
+	          NULL,
+	          0,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test error cases
+	 */
+	result = libfvde_encrypted_metadata_get_volume_master_key(
+	          NULL,
+	          encryption_context_plist,
+	          keyring,
+	          (const uint8_t *) "testpass",
+	          8,
+	          NULL,
+	          0,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_encrypted_metadata_get_volume_master_key(
+	          encrypted_metadata,
+	          NULL,
+	          keyring,
+	          (const uint8_t *) "testpass",
+	          8,
+	          NULL,
+	          0,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_encrypted_metadata_get_volume_master_key(
+	          encrypted_metadata,
+	          encryption_context_plist,
+	          NULL,
+	          (const uint8_t *) "testpass",
+	          8,
+	          NULL,
+	          0,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfvde_keyring_free(
+	          &keyring,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfvde_encryption_context_plist_free(
+	          &encryption_context_plist,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfvde_encrypted_metadata_free(
+	          &encrypted_metadata,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( keyring != NULL )
+	{
+		libfvde_keyring_free(
+		 &keyring,
+		 NULL );
+	}
+	if( encryption_context_plist != NULL )
+	{
+		libfvde_encryption_context_plist_free(
+		 &encryption_context_plist,
+		 NULL );
+	}
+	if( encrypted_metadata != NULL )
+	{
+		libfvde_encrypted_metadata_free(
+		 &encrypted_metadata,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the logical volume descriptor lookup functions on libfvde_encrypted_metadata
+ * Returns 1 if successful or 0 if not
+ */
+int fvde_test_encrypted_metadata_get_logical_volume_descriptors(
+     void )
+{
+	libcerror_error_t *error                                       = NULL;
+	libfvde_encrypted_metadata_t *encrypted_metadata               = NULL;
+	libfvde_logical_volume_descriptor_t *logical_volume_descriptor = NULL;
+	int entry_index                                                = 0;
+	int number_of_logical_volume_descriptors                       = 0;
+	int result                                                     = 0;
+
+	/* Initialize test
+	 */
+	result = libfvde_encrypted_metadata_initialize(
+	          &encrypted_metadata,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test empty state
+	 */
+	result = libfvde_encrypted_metadata_get_number_of_logical_volume_descriptors(
+	          encrypted_metadata,
+	          &number_of_logical_volume_descriptors,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "number_of_logical_volume_descriptors",
+	 number_of_logical_volume_descriptors,
+	 0 );
+
+	result = libfvde_encrypted_metadata_get_last_logical_volume_descriptor(
+	          encrypted_metadata,
+	          &logical_volume_descriptor,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libfvde_encrypted_metadata_get_logical_volume_descriptor_by_object_identifier(
+	          encrypted_metadata,
+	          10,
+	          &logical_volume_descriptor,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Append 2 descriptors
+	 */
+	result = libfvde_logical_volume_descriptor_initialize(
+	          &logical_volume_descriptor,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	logical_volume_descriptor->object_identifier = 10;
+
+	result = libcdata_array_append_entry(
+	          encrypted_metadata->logical_volume_descriptors,
+	          &entry_index,
+	          (intptr_t *) logical_volume_descriptor,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	logical_volume_descriptor = NULL;
+
+	result = libfvde_logical_volume_descriptor_initialize(
+	          &logical_volume_descriptor,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	logical_volume_descriptor->object_identifier = 20;
+
+	result = libcdata_array_append_entry(
+	          encrypted_metadata->logical_volume_descriptors,
+	          &entry_index,
+	          (intptr_t *) logical_volume_descriptor,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	logical_volume_descriptor = NULL;
+
+	/* Test regular lookups
+	 */
+	result = libfvde_encrypted_metadata_get_number_of_logical_volume_descriptors(
+	          encrypted_metadata,
+	          &number_of_logical_volume_descriptors,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "number_of_logical_volume_descriptors",
+	 number_of_logical_volume_descriptors,
+	 2 );
+
+	result = libfvde_encrypted_metadata_get_logical_volume_descriptor_by_index(
+	          encrypted_metadata,
+	          1,
+	          &logical_volume_descriptor,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_EQUAL_UINT64(
+	 "object_identifier",
+	 logical_volume_descriptor->object_identifier,
+	 (uint64_t) 20 );
+
+	result = libfvde_encrypted_metadata_get_logical_volume_descriptor_by_object_identifier(
+	          encrypted_metadata,
+	          10,
+	          &logical_volume_descriptor,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_EQUAL_UINT64(
+	 "object_identifier",
+	 logical_volume_descriptor->object_identifier,
+	 (uint64_t) 10 );
+
+	result = libfvde_encrypted_metadata_get_logical_volume_descriptor_by_object_identifier(
+	          encrypted_metadata,
+	          999,
+	          &logical_volume_descriptor,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libfvde_encrypted_metadata_get_last_logical_volume_descriptor(
+	          encrypted_metadata,
+	          &logical_volume_descriptor,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_EQUAL_UINT64(
+	 "object_identifier",
+	 logical_volume_descriptor->object_identifier,
+	 (uint64_t) 20 );
+
+	/* Test error cases
+	 */
+	result = libfvde_encrypted_metadata_get_number_of_logical_volume_descriptors(
+	          NULL,
+	          &number_of_logical_volume_descriptors,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_encrypted_metadata_get_number_of_logical_volume_descriptors(
+	          encrypted_metadata,
+	          NULL,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_encrypted_metadata_get_logical_volume_descriptor_by_index(
+	          NULL,
+	          0,
+	          &logical_volume_descriptor,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_encrypted_metadata_get_logical_volume_descriptor_by_index(
+	          encrypted_metadata,
+	          99,
+	          &logical_volume_descriptor,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_encrypted_metadata_get_logical_volume_descriptor_by_object_identifier(
+	          NULL,
+	          10,
+	          &logical_volume_descriptor,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_encrypted_metadata_get_logical_volume_descriptor_by_object_identifier(
+	          encrypted_metadata,
+	          10,
+	          NULL,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_encrypted_metadata_get_last_logical_volume_descriptor(
+	          NULL,
+	          &logical_volume_descriptor,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_encrypted_metadata_get_last_logical_volume_descriptor(
+	          encrypted_metadata,
+	          NULL,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfvde_encrypted_metadata_free(
+	          &encrypted_metadata,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
 	return( 1 );
 
@@ -4392,7 +6295,9 @@ int main(
 	 "libfvde_encrypted_metadata_read_type_0x0022",
 	 fvde_test_encrypted_metadata_read_type_0x0022 );
 
-	/* TODO: add tests for libfvde_encrypted_metadata_read_type_0x0024 */
+	FVDE_TEST_RUN(
+	 "libfvde_encrypted_metadata_read_type_0x0024",
+	 fvde_test_encrypted_metadata_read_type_0x0024 );
 
 	FVDE_TEST_RUN(
 	 "libfvde_encrypted_metadata_read_type_0x0025",
@@ -4406,13 +6311,17 @@ int main(
 	 "libfvde_encrypted_metadata_read_type_0x0205",
 	 fvde_test_encrypted_metadata_read_type_0x0205 );
 
-	/* TODO: add tests for libfvde_encrypted_metadata_read_type_0x0304 */
+	FVDE_TEST_RUN(
+	 "libfvde_encrypted_metadata_read_type_0x0304",
+	 fvde_test_encrypted_metadata_read_type_0x0304 );
 
 	FVDE_TEST_RUN(
 	 "libfvde_encrypted_metadata_read_type_0x0305",
 	 fvde_test_encrypted_metadata_read_type_0x0305 );
 
-	/* TODO: add tests for libfvde_encrypted_metadata_read_type_0x0404 */
+	FVDE_TEST_RUN(
+	 "libfvde_encrypted_metadata_read_type_0x0404",
+	 fvde_test_encrypted_metadata_read_type_0x0404 );
 
 	FVDE_TEST_RUN(
 	 "libfvde_encrypted_metadata_read_type_0x0405",
@@ -4423,18 +6332,20 @@ int main(
 	 fvde_test_encrypted_metadata_read_type_0x0505 );
 
 	FVDE_TEST_RUN(
+	 "libfvde_encrypted_metadata_read_type_0x0605",
+	 fvde_test_encrypted_metadata_read_type_0x0605 );
+
+	FVDE_TEST_RUN(
 	 "libfvde_encrypted_metadata_read_from_file_io_handle",
 	 fvde_test_encrypted_metadata_read_from_file_io_handle );
 
-	/* TODO: add tests for libfvde_encrypted_metadata_get_volume_master_key */
+	FVDE_TEST_RUN(
+	 "libfvde_encrypted_metadata_get_volume_master_key",
+	 fvde_test_encrypted_metadata_get_volume_master_key );
 
-	/* TODO: add tests for libfvde_encrypted_metadata_get_number_of_logical_volume_descriptors */
-
-	/* TODO: add tests for libfvde_encrypted_metadata_get_logical_volume_descriptor_by_index */
-
-	/* TODO: add tests for libfvde_encrypted_metadata_get_logical_volume_descriptor_by_object_identifier */
-
-	/* TODO: add tests for libfvde_encrypted_metadata_get_last_logical_volume_descriptor */
+	FVDE_TEST_RUN(
+	 "libfvde_encrypted_metadata_get_logical_volume_descriptors",
+	 fvde_test_encrypted_metadata_get_logical_volume_descriptors );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFVDE_DLL_IMPORT ) */
 
@@ -4445,6 +6356,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFVDE_DLL_IMPORT ) */
+#endif
 }
 

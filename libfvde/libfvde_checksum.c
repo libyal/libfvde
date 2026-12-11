@@ -76,7 +76,7 @@ int libfvde_checksum_calculate_weak_crc32(
      uint32_t initial_value,
      libcerror_error_t **error )
 {
-	static char *function = "libfvde_checkcum_calculate_weak_crc32";
+	static char *function = "libfvde_checksum_calculate_weak_crc32";
 	size_t buffer_offset  = 0;
 	uint32_t table_index  = 0;
 

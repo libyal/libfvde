@@ -1016,7 +1016,8 @@ int libfvde_encrypted_metadata_read_type_0x0012(
 		}
 #endif
 	}
-/* TODO get com.apple.corestorage.lvg.name */
+/* TODO get com.apple.corestorage.lvg.name
+ */
 
 	return( 1 );
 }
@@ -1361,7 +1362,8 @@ int libfvde_encrypted_metadata_read_type_0x0013(
 				 entry_index,
 				 value_32bit );
 			}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 			block_data_offset += 8;
 		}
 #if defined( HAVE_DEBUG_OUTPUT )
@@ -2765,7 +2767,8 @@ int libfvde_encrypted_metadata_read_type_0x001a(
 	}
 	xml_plist_data = &( block_data[ xml_plist_data_offset - 64 ] );
 
-/* TODO handle compressed XML plist data */
+/* TODO handle compressed XML plist data
+ */
 	if( ( xml_plist_data[ 0 ] == (uint8_t) '<' )
 	 && ( xml_plist_data[ 1 ] == (uint8_t) 'd' )
 	 && ( xml_plist_data[ 2 ] == (uint8_t) 'i' )
@@ -2784,8 +2787,10 @@ int libfvde_encrypted_metadata_read_type_0x001a(
 			 "\n" );
 		}
 #endif
-/* TODO for now determine the XML string length */
-/* TODO refactor this to a separate function */
+/* TODO for now determine the XML string length
+ */
+/* TODO refactor this to a separate function
+ */
 		for( xml_size = 5;
 		     xml_size < xml_plist_data_size;
 		     xml_size++ )
@@ -3528,7 +3533,8 @@ int libfvde_encrypted_metadata_read_type_0x0021(
 		libcnotify_printf(
 		 "\n" );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 /* TODO: determine size of entry
 	if( number_of_entries > ( ( block_data_size - block_data_offset ) / 16 ) )
 	{
@@ -5603,7 +5609,8 @@ int libfvde_encrypted_metadata_read_from_file_io_handle(
 
 		goto on_error;
 	}
-/* TODO move data allocation into metadata_block? */
+/* TODO move data allocation into metadata_block?
+ */
 	if( libfvde_metadata_block_initialize(
 	     &metadata_block,
 	     error ) != 1 )
@@ -5620,9 +5627,9 @@ int libfvde_encrypted_metadata_read_from_file_io_handle(
 	while( encrypted_data_offset < encrypted_metadata_size )
 	{
 		result = libfvde_metadata_block_check_for_empty_block(
-			  &( encrypted_data[ encrypted_data_offset ] ),
-			  8192,
-			  error );
+		          &( encrypted_data[ encrypted_data_offset ] ),
+		          8192,
+		          error );
 
 		if( result == -1 )
 		{
@@ -5720,199 +5727,199 @@ int libfvde_encrypted_metadata_read_from_file_io_handle(
 				{
 					case 0x0010:
 						result = libfvde_encrypted_metadata_read_type_0x0010(
-							  encrypted_metadata,
-							  metadata_block->data,
-							  metadata_block->data_size,
-							  error );
+						          encrypted_metadata,
+						          metadata_block->data,
+						          metadata_block->data_size,
+						          error );
 						break;
 
 					case 0x0011:
 						result = libfvde_encrypted_metadata_read_type_0x0011(
-							  encrypted_metadata,
-							  metadata_block->data,
-							  metadata_block->data_size,
-							  error );
+						          encrypted_metadata,
+						          metadata_block->data,
+						          metadata_block->data_size,
+						          error );
 						break;
 
 					case 0x0012:
 						result = libfvde_encrypted_metadata_read_type_0x0012(
-							  encrypted_metadata,
-							  metadata_block->data,
-							  metadata_block->data_size,
-							  error );
+						          encrypted_metadata,
+						          metadata_block->data,
+						          metadata_block->data_size,
+						          error );
 						break;
 
 					case 0x0013:
 						result = libfvde_encrypted_metadata_read_type_0x0013(
-							  encrypted_metadata,
-							  metadata_block->data,
-							  metadata_block->data_size,
-							  error );
+						          encrypted_metadata,
+						          metadata_block->data,
+						          metadata_block->data_size,
+						          error );
 						break;
 
 					case 0x0014:
 						result = libfvde_encrypted_metadata_read_type_0x0014(
-							  encrypted_metadata,
-							  metadata_block->data,
-							  metadata_block->data_size,
-							  error );
+						          encrypted_metadata,
+						          metadata_block->data,
+						          metadata_block->data_size,
+						          error );
 						break;
 
 					case 0x0016:
 						result = libfvde_encrypted_metadata_read_type_0x0016(
-							  encrypted_metadata,
-							  metadata_block->data,
-							  metadata_block->data_size,
-							  error );
+						          encrypted_metadata,
+						          metadata_block->data,
+						          metadata_block->data_size,
+						          error );
 						break;
 
 					case 0x0017:
 						result = libfvde_encrypted_metadata_read_type_0x0017(
-							  encrypted_metadata,
-							  metadata_block->data,
-							  metadata_block->data_size,
-							  error );
+						          encrypted_metadata,
+						          metadata_block->data,
+						          metadata_block->data_size,
+						          error );
 						break;
 
 					case 0x0018:
 						result = libfvde_encrypted_metadata_read_type_0x0018(
-							  encrypted_metadata,
-							  metadata_block->data,
-							  metadata_block->data_size,
-							  error );
+						          encrypted_metadata,
+						          metadata_block->data,
+						          metadata_block->data_size,
+						          error );
 						break;
 
 					case 0x0019:
 						result = libfvde_encrypted_metadata_read_type_0x0019(
-							  encrypted_metadata,
-							  metadata_block->data,
-							  metadata_block->data_size,
-							  error );
+						          encrypted_metadata,
+						          metadata_block->data,
+						          metadata_block->data_size,
+						          error );
 						break;
 
 					case 0x001a:
 						result = libfvde_encrypted_metadata_read_type_0x001a(
-							  encrypted_metadata,
-							  metadata_block->data,
-							  metadata_block->data_size,
-							  error );
+						          encrypted_metadata,
+						          metadata_block->data,
+						          metadata_block->data_size,
+						          error );
 						break;
 
 					case 0x001c:
 						result = libfvde_encrypted_metadata_read_type_0x001c(
-							  encrypted_metadata,
-							  metadata_block->data,
-							  metadata_block->data_size,
-							  error );
+						          encrypted_metadata,
+						          metadata_block->data,
+						          metadata_block->data_size,
+						          error );
 						break;
 
 					case 0x001d:
 						result = libfvde_encrypted_metadata_read_type_0x001d(
-							  encrypted_metadata,
-							  metadata_block->data,
-							  metadata_block->data_size,
-							  error );
+						          encrypted_metadata,
+						          metadata_block->data,
+						          metadata_block->data_size,
+						          error );
 						break;
 
 					case 0x0021:
 						result = libfvde_encrypted_metadata_read_type_0x0021(
-							  encrypted_metadata,
-							  metadata_block->data,
-							  metadata_block->data_size,
-							  error );
+						          encrypted_metadata,
+						          metadata_block->data,
+						          metadata_block->data_size,
+						          error );
 						break;
 
 					case 0x0022:
 						result = libfvde_encrypted_metadata_read_type_0x0022(
-							  encrypted_metadata,
-							  metadata_block->data,
-							  metadata_block->data_size,
-							  error );
+						          encrypted_metadata,
+						          metadata_block->data,
+						          metadata_block->data_size,
+						          error );
 						break;
 
 					case 0x0024:
 						result = libfvde_encrypted_metadata_read_type_0x0024(
-							  encrypted_metadata,
-							  metadata_block->object_identifier,
-							  metadata_block->data,
-							  metadata_block->data_size,
-							  error );
+						          encrypted_metadata,
+						          metadata_block->object_identifier,
+						          metadata_block->data,
+						          metadata_block->data_size,
+						          error );
 						break;
 
 					case 0x0025:
 						result = libfvde_encrypted_metadata_read_type_0x0025(
-							  encrypted_metadata,
-							  metadata_block->data,
-							  metadata_block->data_size,
-							  error );
+						          encrypted_metadata,
+						          metadata_block->data,
+						          metadata_block->data_size,
+						          error );
 						break;
 
 					case 0x0105:
 						result = libfvde_encrypted_metadata_read_type_0x0105(
-							  encrypted_metadata,
-							  metadata_block->data,
-							  metadata_block->data_size,
-							  error );
+						          encrypted_metadata,
+						          metadata_block->data,
+						          metadata_block->data_size,
+						          error );
 						break;
 
 					case 0x0205:
 						result = libfvde_encrypted_metadata_read_type_0x0205(
-							  encrypted_metadata,
-							  metadata_block->data,
-							  metadata_block->data_size,
-							  error );
+						          encrypted_metadata,
+						          metadata_block->data,
+						          metadata_block->data_size,
+						          error );
 						break;
 
 					case 0x0304:
 						result = libfvde_encrypted_metadata_read_type_0x0304(
-							  encrypted_metadata,
-							  metadata_block->data,
-							  metadata_block->data_size,
-							  error );
+						          encrypted_metadata,
+						          metadata_block->data,
+						          metadata_block->data_size,
+						          error );
 						break;
 
 					case 0x0305:
 						result = libfvde_encrypted_metadata_read_type_0x0305(
-							  encrypted_metadata,
-							  metadata_block->object_identifier,
-							  metadata_block->data,
-							  metadata_block->data_size,
-							  error );
+						          encrypted_metadata,
+						          metadata_block->object_identifier,
+						          metadata_block->data,
+						          metadata_block->data_size,
+						          error );
 						break;
 
 					case 0x0404:
 						result = libfvde_encrypted_metadata_read_type_0x0404(
-							  encrypted_metadata,
-							  io_handle,
-							  metadata_block->data,
-							  metadata_block->data_size,
-							  error );
+						          encrypted_metadata,
+						          io_handle,
+						          metadata_block->data,
+						          metadata_block->data_size,
+						          error );
 						break;
 
 					case 0x0405:
 						result = libfvde_encrypted_metadata_read_type_0x0405(
-							  encrypted_metadata,
-							  io_handle,
-							  metadata_block->data,
-							  metadata_block->data_size,
-							  error );
+						          encrypted_metadata,
+						          io_handle,
+						          metadata_block->data,
+						          metadata_block->data_size,
+						          error );
 						break;
 
 					case 0x0505:
 						result = libfvde_encrypted_metadata_read_type_0x0505(
-							  encrypted_metadata,
-							  metadata_block->object_identifier,
-							  metadata_block->data,
-							  metadata_block->data_size,
-							  error );
+						          encrypted_metadata,
+						          metadata_block->object_identifier,
+						          metadata_block->data,
+						          metadata_block->data_size,
+						          error );
 						break;
 
 					case 0x0605:
 						result = libfvde_encrypted_metadata_read_type_0x0605(
-							  encrypted_metadata,
-							  metadata_block->data,
-							  metadata_block->data_size,
-							  error );
+						          encrypted_metadata,
+						          metadata_block->data,
+						          metadata_block->data_size,
+						          error );
 						break;
 
 					default:
@@ -5990,10 +5997,10 @@ int libfvde_encrypted_metadata_read_from_file_io_handle(
 	if( encrypted_metadata->encryption_context_plist_data != NULL )
 	{
 		result = libfvde_encryption_context_plist_set_data(
-			  encrypted_metadata->encryption_context_plist,
-			  encrypted_metadata->encryption_context_plist_data,
-			  encrypted_metadata->encryption_context_plist_data_size,
-			  error );
+		          encrypted_metadata->encryption_context_plist,
+		          encrypted_metadata->encryption_context_plist_data,
+		          encrypted_metadata->encryption_context_plist_data_size,
+		          error );
 
 		if( result == -1 )
 		{
@@ -6011,7 +6018,8 @@ int libfvde_encrypted_metadata_read_from_file_io_handle(
 			encrypted_metadata->encryption_context_plist_file_is_set = 1;
 		}
 	}
-/* TODO find com.apple.corestorage.lvf.encryption.context/WrappedVolumeKeys/?/BlockAlgorithm */
+/* TODO find com.apple.corestorage.lvf.encryption.context/WrappedVolumeKeys/?/BlockAlgorithm
+ */
 	return( 1 );
 
 on_error:
@@ -6411,7 +6419,7 @@ int libfvde_encrypted_metadata_get_volume_master_key(
 				 0 );
 			}
 #endif
-	                if( memory_compare(
+			if( memory_compare(
 			     volume_key_wrapped_kek,
 			     libfvde_encrypted_metadata_wrapped_kek_initialization_vector,
 			     8 ) == 0 )

@@ -27,8 +27,8 @@
 #endif
 
 #include "pyfvde_error.h"
-#include "pyfvde_integer.h"
 #include "pyfvde_guid.h"
+#include "pyfvde_integer.h"
 #include "pyfvde_libcerror.h"
 #include "pyfvde_libfvde.h"
 #include "pyfvde_physical_volume.h"

@@ -20,8 +20,8 @@
  */
 
 #include <common.h>
-#include <memory.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -1879,8 +1879,10 @@ int fvde_test_deflate_read_data_header(
 	libcerror_error_free(
 	 &error );
 
-/* TODO test compression_method != 8 */
-/* TODO test compression_window_size > 32768 */
+/* TODO test compression_method != 8
+ */
+/* TODO test compression_window_size > 32768
+ */
 
 	return( 1 );
 
@@ -2213,7 +2215,8 @@ int fvde_test_deflate_read_block(
 	 "error",
 	 error );
 
-/* TODO: test uncompressed data too small */
+/* TODO: test uncompressed data too small
+ */
 
 	/* Clean up
 	 */
@@ -2464,7 +2467,8 @@ int fvde_test_deflate_decompress(
 	 "error",
 	 error );
 
-/* TODO: test uncompressed data too small */
+/* TODO: test uncompressed data too small
+ */
 
 	/* Test error cases
 	 */
@@ -2590,7 +2594,8 @@ int fvde_test_deflate_decompress_zlib(
 	 "error",
 	 error );
 
-/* TODO: test uncompressed data too small */
+/* TODO: test uncompressed data too small
+ */
 
 	/* Test error cases
 	 */
@@ -2749,6 +2754,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFVDE_DLL_IMPORT ) */
+#endif
 }
 

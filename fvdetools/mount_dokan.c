@@ -1486,7 +1486,8 @@ NTSTATUS __stdcall mount_dokan_GetVolumeInformation(
                     wchar_t *file_system_name,
                     DWORD file_system_name_size,
                     DOKAN_FILE_INFO *file_info FVDETOOLS_ATTRIBUTE_UNUSED )
-#endif
+#endif /* ( DOKAN_VERSION >= 600 ) && ( DOKAN_VERSION < 800 ) */
+
 {
 	libcerror_error_t *error = NULL;
 	const wchar_t *name      = NULL;

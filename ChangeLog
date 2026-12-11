@@ -39,6 +39,10 @@ TODO
 * check README files
   - make sure pkg-config is mentioned as a dependency
 
+20261209
+* fixed memory leaks in libfvde_encryption_context_plist_get_passphrase_wrapped_kek and libfvde_encryption_context_plist_get_kek_wrapped_volume_key
+* added tests for libfvde_encryption_context_plist_copy_data, libfvde_encryption_context_plist_set_data, libfvde_encryption_context_plist_read_file_io_handle, libfvde_encryption_context_plist_decrypt, libfvde_encryption_context_plist_get_conversion_status, libfvde_encryption_context_plist_get_passphrase_wrapped_kek and libfvde_encryption_context_plist_get_kek_wrapped_volume_key
+
 20141018
 * see `git log' for more recent change log
 * removed README.macosx

@@ -20,8 +20,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#if !defined( _LIBFVDE_DEFLATE_COMPRESSION_H )
-#define _LIBFVDE_DEFLATE_COMPRESSION_H
+#if !defined( _LIBFVDE_DEFLATE_H )
+#define _LIBFVDE_DEFLATE_H
 
 #include <common.h>
 #include <types.h>
@@ -111,5 +111,5 @@ int libfvde_deflate_decompress_zlib(
 }
 #endif
 
-#endif /* !defined( _LIBFVDE_DEFLATE_COMPRESSION_H ) */
+#endif /* !defined( _LIBFVDE_DEFLATE_H ) */
 

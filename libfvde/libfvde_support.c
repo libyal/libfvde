@@ -413,9 +413,9 @@ int libfvde_check_volume_signature_file_io_handle(
 	     "CS",
 	     2 ) == 0 )
 	{
-        	result = 1;
+		result = 1;
 	}
-        return( result );
+	return( result );
 
 on_error:
 	if( file_io_handle_is_open == 0 )

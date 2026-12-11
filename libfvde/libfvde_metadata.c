@@ -613,7 +613,8 @@ int libfvde_metadata_read_type_0x0011(
 		}
 	}
 #endif
-	/* The offset is relative to the start of the metadata block */
+	/* The offset is relative to the start of the metadata block
+	 */
 	volume_groups_descriptor_offset -= 64;
 
 	byte_stream_copy_to_uint64_little_endian(
@@ -705,7 +706,8 @@ int libfvde_metadata_read_type_0x0011(
 
 		return( -1 );
 	}
-	/* The offset is relative to the start of the metadata block */
+	/* The offset is relative to the start of the metadata block
+	 */
 	if( libfvde_metadata_read_volume_group_plist(
 	     metadata,
 	     &( block_data[ xml_offset - 64 ] ),
@@ -721,7 +723,8 @@ int libfvde_metadata_read_type_0x0011(
 
 		return( -1 );
 	}
-/* TODO add bounds check */
+/* TODO add bounds check
+ */
 	metadata->encrypted_metadata1_offset &= 0x0000ffffffffffffUL;
 	metadata->encrypted_metadata1_offset *= io_handle->block_size;
 
@@ -803,7 +806,8 @@ int libfvde_metadata_read_volume_group_plist(
 
 		return( -1 );
 	}
-/* TODO return 0 if not a valid plist? */
+/* TODO return 0 if not a valid plist?
+ */
 	if( ( xml_plist_data[ 0 ] == (uint8_t) '<' )
 	 && ( xml_plist_data[ 1 ] == (uint8_t) 'd' )
 	 && ( xml_plist_data[ 2 ] == (uint8_t) 'i' )
@@ -819,13 +823,16 @@ int libfvde_metadata_read_volume_group_plist(
 			 (char *) xml_plist_data );
 		}
 #endif
-/* TODO for now determine the XML string length */
-/* TODO refactor this to a separate function */
+/* TODO for now determine the XML string length
+ */
+/* TODO refactor this to a separate function
+ */
 		xml_length = strnlen(
-			      (char *) xml_plist_data,
+		              (char *) xml_plist_data,
 		              xml_plist_data_size );
 
-		/* Include the trailing 0 byte in the length */
+		/* Include the trailing 0 byte in the length
+		 */
 		if( xml_length < xml_plist_data_size )
 		{
 			xml_length += 1;
@@ -1334,7 +1341,8 @@ int libfvde_metadata_read_file_io_handle(
 
 		goto on_error;
 	}
-/* TODO move data allocation into metadata_block? */
+/* TODO move data allocation into metadata_block?
+ */
 	if( libfvde_metadata_block_initialize(
 	     &metadata_block,
 	     error ) != 1 )

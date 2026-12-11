@@ -31,8 +31,8 @@
 #include "libfvde_libcerror.h"
 #include "libfvde_libfdata.h"
 #include "libfvde_sector_data.h"
-#include "libfvde_volume_data_handle.h"
 #include "libfvde_unused.h"
+#include "libfvde_volume_data_handle.h"
 
 /* Creates volume data handle
  * Make sure the value volume_data_handle is referencing, is set to NULL

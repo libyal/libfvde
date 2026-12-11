@@ -1053,6 +1053,161 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfvde_volume_header_get_volume_group_identifier function
+ * Returns 1 if successful or 0 if not
+ */
+int fvde_test_volume_header_get_volume_group_identifier(
+     libfvde_volume_header_t *volume_header )
+{
+	uint8_t uuid_data[ 16 ];
+
+	libcerror_error_t *error        = NULL;
+	int result                      = 0;
+
+#if defined( HAVE_FVDE_TEST_MEMORY )
+	int number_of_memcpy_fail_tests = 1;
+	int test_number                 = 0;
+#endif
+
+	/* Test regular cases
+	 */
+	result = libfvde_volume_header_get_volume_group_identifier(
+	          volume_header,
+	          uuid_data,
+	          16,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfvde_volume_header_get_volume_group_identifier(
+	          NULL,
+	          uuid_data,
+	          16,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_volume_header_get_volume_group_identifier(
+	          volume_header,
+	          NULL,
+	          16,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_volume_header_get_volume_group_identifier(
+	          volume_header,
+	          uuid_data,
+	          0,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_volume_header_get_volume_group_identifier(
+	          volume_header,
+	          uuid_data,
+	          (size_t) SSIZE_MAX + 1,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_FVDE_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < number_of_memcpy_fail_tests;
+	     test_number++ )
+	{
+		/* Test libfvde_volume_header_get_volume_group_identifier with memcpy failing
+		 */
+		fvde_test_memcpy_attempts_before_fail = test_number;
+
+		result = libfvde_volume_header_get_volume_group_identifier(
+		          volume_header,
+		          uuid_data,
+		          16,
+		          &error );
+
+		if( fvde_test_memcpy_attempts_before_fail != -1 )
+		{
+			fvde_test_memcpy_attempts_before_fail = -1;
+		}
+		else
+		{
+			FVDE_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FVDE_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_FVDE_TEST_MEMORY ) */
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFVDE_DLL_IMPORT ) */
 
 /* The main program
@@ -1132,7 +1287,10 @@ int main(
 	 "error",
 	 error );
 
-	/* TODO add tests for libfvde_volume_header_get_logical_volume_group_identifier */
+	FVDE_TEST_RUN_WITH_ARGS(
+	 "libfvde_volume_header_get_volume_group_identifier",
+	 fvde_test_volume_header_get_volume_group_identifier,
+	 volume_header );
 
 	FVDE_TEST_RUN_WITH_ARGS(
 	 "libfvde_volume_header_get_physical_volume_identifier",

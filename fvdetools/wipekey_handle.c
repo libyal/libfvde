@@ -105,7 +105,12 @@ int wipekey_handle_initialize(
 		 "%s: unable to clear wipekey handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *wipekey_handle );
+
+		*wipekey_handle = NULL;
+
+		return( -1 );
 	}
 	if( libbfio_file_initialize(
 	     &( ( *wipekey_handle )->input_file_io_handle ),

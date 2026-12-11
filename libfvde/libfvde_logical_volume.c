@@ -103,8 +103,10 @@ int libfvde_logical_volume_initialize(
 
 		return( -1 );
 	}
-/* TODO check if encrypted_metadata is set */
-/* TODO check if encrypted_root_plist is set */
+/* TODO check if encrypted_metadata is set
+ */
+/* TODO check if encrypted_root_plist is set
+ */
 
 	internal_logical_volume = memory_allocate_structure(
 	                           libfvde_internal_logical_volume_t );
@@ -138,8 +140,8 @@ int libfvde_logical_volume_initialize(
 		return( -1 );
 	}
 	if( libfvde_keyring_initialize(
-	      &( internal_logical_volume->keyring ),
-	      error ) != 1 )
+	     &( internal_logical_volume->keyring ),
+	     error ) != 1 )
 	{
 		libcerror_error_set(
 		 error,
@@ -408,12 +410,12 @@ int libfvde_internal_logical_volume_open_read(
 	}
 #endif
 	read_count = libbfio_pool_read_buffer_at_offset(
-		      file_io_pool,
-		      file_io_pool_entry,
-		      volume_header_data,
-		      512,
-		      volume_offset + 1024,
-		      error );
+	              file_io_pool,
+	              file_io_pool_entry,
+	              volume_header_data,
+	              512,
+	              volume_offset + 1024,
+	              error );
 
 	if( read_count != 512 )
 	{
@@ -767,14 +769,14 @@ int libfvde_internal_logical_volume_open_read_keys(
 		if( internal_logical_volume->encrypted_metadata->encryption_context_plist_file_is_set != 0 )
 		{
 			result = libfvde_encrypted_metadata_get_volume_master_key(
-				  internal_logical_volume->encrypted_metadata,
-				  internal_logical_volume->encrypted_metadata->encryption_context_plist,
-				  internal_logical_volume->keyring,
+			          internal_logical_volume->encrypted_metadata,
+			          internal_logical_volume->encrypted_metadata->encryption_context_plist,
+			          internal_logical_volume->keyring,
 			          internal_logical_volume->user_password,
 			          internal_logical_volume->user_password_size - 1,
 			          internal_logical_volume->recovery_password,
 			          internal_logical_volume->recovery_password_size - 1,
-				  error );
+			          error );
 
 			if( result == -1 )
 			{
@@ -795,14 +797,14 @@ int libfvde_internal_logical_volume_open_read_keys(
 		else if( internal_logical_volume->encrypted_root_plist != NULL )
 		{
 			result = libfvde_encrypted_metadata_get_volume_master_key(
-				  internal_logical_volume->encrypted_metadata,
-				  internal_logical_volume->encrypted_root_plist,
-				  internal_logical_volume->keyring,
+			          internal_logical_volume->encrypted_metadata,
+			          internal_logical_volume->encrypted_root_plist,
+			          internal_logical_volume->keyring,
 			          internal_logical_volume->user_password,
 			          internal_logical_volume->user_password_size - 1,
 			          internal_logical_volume->recovery_password,
 			          internal_logical_volume->recovery_password_size - 1,
-				  error );
+			          error );
 
 			if( result == -1 )
 			{
@@ -1334,8 +1336,8 @@ int libfvde_internal_logical_volume_unlock(
 		return( -1 );
 	}
 	result = libfvde_internal_logical_volume_open_read_keys(
-		  internal_logical_volume,
-		  error );
+	          internal_logical_volume,
+	          error );
 
 	if( result == -1 )
 	{
@@ -1377,11 +1379,11 @@ int libfvde_internal_logical_volume_unlock(
 		}
 #endif
 		result = libfvde_internal_logical_volume_open_read_volume_header(
-			  internal_logical_volume,
-			  file_io_pool,
-			  file_io_pool_entry,
-			  volume_offset + 1024,
-			  error );
+		          internal_logical_volume,
+		          file_io_pool,
+		          file_io_pool_entry,
+		          volume_offset + 1024,
+		          error );
 
 		if( result == -1 )
 		{
@@ -1704,11 +1706,11 @@ ssize_t libfvde_logical_volume_read_buffer(
 	}
 #endif
 	read_count = libfvde_internal_logical_volume_read_buffer_from_file_io_pool(
-		      internal_logical_volume,
-		      internal_logical_volume->file_io_pool,
-		      buffer,
-		      buffer_size,
-		      error );
+	              internal_logical_volume,
+	              internal_logical_volume->file_io_pool,
+	              buffer,
+	              buffer_size,
+	              error );
 
 	if( read_count == -1 )
 	{
@@ -1799,11 +1801,11 @@ ssize_t libfvde_logical_volume_read_buffer_at_offset(
 	else
 	{
 		read_count = libfvde_internal_logical_volume_read_buffer_from_file_io_pool(
-			      internal_logical_volume,
-			      internal_logical_volume->file_io_pool,
-			      buffer,
-			      buffer_size,
-			      error );
+		              internal_logical_volume,
+		              internal_logical_volume->file_io_pool,
+		              buffer,
+		              buffer_size,
+		              error );
 
 		if( read_count == -1 )
 		{

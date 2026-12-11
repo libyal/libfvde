@@ -98,9 +98,12 @@ int libfvde_volume_group_initialize(
 
 		return( -1 );
 	}
-/* TODO check if metadata is set */
-/* TODO check if encrypted_metadata is set */
-/* TODO check if encrypted_root_plist is set */
+/* TODO check if metadata is set
+ */
+/* TODO check if encrypted_metadata is set
+ */
+/* TODO check if encrypted_root_plist is set
+ */
 
 	internal_volume_group = memory_allocate_structure(
 	                         libfvde_internal_volume_group_t );
@@ -752,10 +755,10 @@ int libfvde_volume_group_get_physical_volume_by_index(
 	else
 	{
 		if( libfvde_physical_volume_initialize(
-		      physical_volume,
-		      internal_volume_group->volume_header,
-		      physical_volume_descriptor,
-		      error ) != 1 )
+		     physical_volume,
+		     internal_volume_group->volume_header,
+		     physical_volume_descriptor,
+		     error ) != 1 )
 		{
 			libcerror_error_set(
 			 error,
@@ -951,13 +954,13 @@ int libfvde_volume_group_get_logical_volume_by_index(
 	else
 	{
 		if( libfvde_logical_volume_initialize(
-		      logical_volume,
-		      internal_volume_group->io_handle,
-		      internal_volume_group->file_io_pool,
-		      logical_volume_descriptor,
-		      internal_volume_group->encrypted_metadata,
-		      internal_volume_group->encrypted_root_plist,
-		      error ) != 1 )
+		     logical_volume,
+		     internal_volume_group->io_handle,
+		     internal_volume_group->file_io_pool,
+		     logical_volume_descriptor,
+		     internal_volume_group->encrypted_metadata,
+		     internal_volume_group->encrypted_root_plist,
+		     error ) != 1 )
 		{
 			libcerror_error_set(
 			 error,

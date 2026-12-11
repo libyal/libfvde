@@ -104,7 +104,8 @@ struct fvde_volume_header
 	/* Unknown
 	 * Consists of 16 bytes
 	 */
-/* TODO assumed to be 8-byte resize flags */
+/* TODO assumed to be 8-byte resize flags
+ */
 	uint8_t unknown5[ 16 ];
 
 	/* The CoreStorage signature
@@ -121,7 +122,8 @@ struct fvde_volume_header
 	/* Unknown
 	 * Consists of 2 bytes
 	 */
-/* TODO assumed to be disklabel iterations */
+/* TODO assumed to be disklabel iterations
+ */
 	uint8_t unknown6[ 2 ];
 
 	/* The (volume) block size
@@ -142,7 +144,8 @@ struct fvde_volume_header
 	/* Unknown
 	 * Consists of 32 bytes
 	 */
-/* TODO assumed to be 8-byte block numbers */
+/* TODO assumed to be 8-byte block numbers
+ */
 	uint8_t unknown7[ 32 ];
 
 	/* The key data size

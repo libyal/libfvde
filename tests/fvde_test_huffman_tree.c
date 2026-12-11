@@ -20,8 +20,8 @@
  */
 
 #include <common.h>
-#include <memory.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -644,7 +644,8 @@ int fvde_test_huffman_tree_build(
 #endif /* defined( OPTIMIZATION_DISABLED ) */
 #endif /* defined( HAVE_FVDE_TEST_MEMORY ) */
 
-	/* TODO test errornous data */
+	/* TODO test errornous data
+	 */
 
 	/* Clean up
 	 */
@@ -855,7 +856,8 @@ int fvde_test_huffman_tree_get_symbol_from_bit_stream(
 	libcerror_error_free(
 	 &error );
 
-/* TODO add byte stream seek function */
+/* TODO add byte stream seek function
+ */
         bit_stream->byte_stream_offset = 2627;
         bit_stream->bit_buffer_size    = 0;
 
@@ -977,6 +979,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFVDE_DLL_IMPORT ) */
+#endif
 }
 

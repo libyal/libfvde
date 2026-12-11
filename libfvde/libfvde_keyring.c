@@ -85,7 +85,12 @@ int libfvde_keyring_initialize(
 		 "%s: unable to clear keyring.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *keyring );
+
+		*keyring = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

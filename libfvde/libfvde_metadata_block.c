@@ -91,7 +91,12 @@ int libfvde_metadata_block_initialize(
 		 "%s: unable to clear metadata block.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *metadata_block );
+
+		*metadata_block = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -128,7 +133,8 @@ int libfvde_metadata_block_free(
 	}
 	if( *metadata_block != NULL )
 	{
-		/* The data is referenced and freed elsewhere */
+		/* The data is referenced and freed elsewhere
+		 */
 		memory_free(
 		 *metadata_block );
 
@@ -440,7 +446,7 @@ int libfvde_metadata_block_read_data(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported block size: %" PRIu64 ".",
+		 "%s: unsupported block size: %" PRIu32 ".",
 		 function,
 		 block_size );
 

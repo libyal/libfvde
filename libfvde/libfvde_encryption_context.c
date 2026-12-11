@@ -479,7 +479,7 @@ int libfvde_encryption_aes_key_unwrap(
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
 		 "%s: invalid AES key.",
-		 function);
+		 function );
 
 		return( -1 );
 	}
@@ -492,7 +492,7 @@ int libfvde_encryption_aes_key_unwrap(
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_VALUE_OUT_OF_BOUNDS,
 		 "%s: invalid AES key length value out of bounds.",
-		 function);
+		 function );
 
 		return( -1 );
 	}
@@ -503,7 +503,7 @@ int libfvde_encryption_aes_key_unwrap(
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
 		 "%s: invalid wrapped data.",
-		 function);
+		 function );
 
 		return( -1 );
 	}
@@ -525,7 +525,7 @@ int libfvde_encryption_aes_key_unwrap(
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_VALUE_TOO_SMALL,
 		 "%s: invalid wrapped data size value too small.",
-		 function);
+		 function );
 
 		return( -1 );
 	}
@@ -536,7 +536,7 @@ int libfvde_encryption_aes_key_unwrap(
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_VALUE_OUT_OF_BOUNDS,
 		 "%s: invalid wrapped data size value not a multitude of 8.",
-		 function);
+		 function );
 
 		return( -1 );
 	}
@@ -547,7 +547,7 @@ int libfvde_encryption_aes_key_unwrap(
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
 		 "%s: invalid unwrapped data.",
-		 function);
+		 function );
 
 		return( -1 );
 	}
@@ -569,7 +569,7 @@ int libfvde_encryption_aes_key_unwrap(
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_VALUE_TOO_SMALL,
 		 "%s: invalid unwrapped data size value too small.",
-		 function);
+		 function );
 
 		return( -1 );
 	}
@@ -636,7 +636,8 @@ int libfvde_encryption_aes_key_unwrap(
 	}
 #endif /* defined( HAVE_DEBUG_OUTPUT ) */
 
-/* TODO make this code more readable */
+/* TODO make this code more readable
+ */
 	initialization_vector = unwrapped_data;
 
 	for( round_index = 5;
@@ -770,7 +771,7 @@ on_error:
 	{
 		libcaes_context_free(
 		 &aes_context,
-		 NULL);
+		 NULL );
 	}
 	return( -1 );
 }

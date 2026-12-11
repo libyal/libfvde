@@ -93,7 +93,12 @@ int libfvde_volume_header_initialize(
 		 "%s: unable to clear volume header.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *volume_header );
+
+		*volume_header = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -260,7 +265,8 @@ int libfvde_volume_header_read_data(
 	 ( (fvde_volume_header_t *) data )->encryption_method,
 	 volume_header->physical_volume_encryption_method );
 
-/* TODO copy all key data ? */
+/* TODO copy all key data ?
+ */
 	if( memory_copy(
 	     volume_header->key_data,
 	     &( ( (fvde_volume_header_t *) data )->key_data ),
@@ -434,7 +440,7 @@ int libfvde_volume_header_read_data(
 			 "%s: metadata: %d block number\t\t: %" PRIu64 "\n",
 			 function,
 			 metadata_block_index + 1,
-			 volume_header->metadata_offsets[ metadata_block_index] );
+			 volume_header->metadata_offsets[ metadata_block_index ] );
 		}
 		libcnotify_printf(
 		 "%s: unknown7:\n",

@@ -48,7 +48,7 @@
 
 #include <libhmac.h>
 
-#endif
+#endif /* defined( HAVE_LOCAL_LIBHMAC ) */
 
-#endif
+#endif /* !defined( _LIBFVDE_LIBHMAC_H ) */
 

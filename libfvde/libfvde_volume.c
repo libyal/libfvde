@@ -111,8 +111,8 @@ int libfvde_volume_initialize(
 		return( -1 );
 	}
 	if( libfvde_io_handle_initialize(
-	      &( internal_volume->io_handle ),
-	      error ) != 1 )
+	     &( internal_volume->io_handle ),
+	     error ) != 1 )
 	{
 		libcerror_error_set(
 		 error,
@@ -892,7 +892,7 @@ int libfvde_volume_open_physical_volume_files(
      int number_of_filenames,
      libcerror_error_t **error )
 {
-        libbfio_pool_t *file_io_pool               = NULL;
+	libbfio_pool_t *file_io_pool               = NULL;
 	libfvde_internal_volume_t *internal_volume = NULL;
 	static char *function                      = "libfvde_volume_open_physical_volume_files";
 	int number_of_physical_volumes             = 0;
@@ -1049,14 +1049,14 @@ int libfvde_volume_open_physical_volume_files(
 	     file_io_pool,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
 		 "%s: unable to read physical volume files from file IO pool.",
-                 function );
+		 function );
 
-                result = -1;
+		result = -1;
 	}
 	else
 	{
@@ -1105,7 +1105,7 @@ int libfvde_volume_open_physical_volume_files_wide(
      int number_of_filenames,
      libcerror_error_t **error )
 {
-        libbfio_pool_t *file_io_pool               = NULL;
+	libbfio_pool_t *file_io_pool               = NULL;
 	libfvde_internal_volume_t *internal_volume = NULL;
 	static char *function                      = "libfvde_volume_open_physical_volume_files_wide";
 	int number_of_physical_volumes             = 0;
@@ -1262,14 +1262,14 @@ int libfvde_volume_open_physical_volume_files_wide(
 	     file_io_pool,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
 		 "%s: unable to read physical volume files from file IO pool.",
-                 function );
+		 function );
 
-                result = -1;
+		result = -1;
 	}
 	else
 	{
@@ -1365,14 +1365,14 @@ int libfvde_volume_open_physical_volume_files_file_io_pool(
 	     file_io_pool,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
 		 "%s: unable to read physical volume files from file IO pool.",
-                 function );
+		 function );
 
-                result = -1;
+		result = -1;
 	}
 	else
 	{
@@ -1451,14 +1451,14 @@ int libfvde_internal_volume_open_physical_volume_file(
 	     1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set track offsets read in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set track offsets read in file IO handle.",
+		 function );
 
-                goto on_error;
+		goto on_error;
 	}
 #endif
 	filename_length = narrow_string_length(
@@ -1470,14 +1470,14 @@ int libfvde_internal_volume_open_physical_volume_file(
 	     filename_length + 1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set filename in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set filename in file IO handle.",
+		 function );
 
-                goto on_error;
+		goto on_error;
 	}
 	if( libfvde_internal_volume_open_physical_volume_file_io_handle(
 	     internal_volume,
@@ -1557,7 +1557,7 @@ int libfvde_internal_volume_open_physical_volume_file_wide(
 		 "%s: unable to create file IO handle.",
 		 function );
 
-                goto on_error;
+		goto on_error;
 	}
 #if defined( HAVE_DEBUG_OUTPUT )
 	if( libbfio_handle_set_track_offsets_read(
@@ -1565,14 +1565,14 @@ int libfvde_internal_volume_open_physical_volume_file_wide(
 	     1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set track offsets read in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set track offsets read in file IO handle.",
+		 function );
 
-                goto on_error;
+		goto on_error;
 	}
 #endif
 	filename_length = wide_string_length(
@@ -1584,14 +1584,14 @@ int libfvde_internal_volume_open_physical_volume_file_wide(
 	     filename_length + 1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set filename in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set filename in file IO handle.",
+		 function );
 
-                goto on_error;
+		goto on_error;
 	}
 	if( libfvde_internal_volume_open_physical_volume_file_io_handle(
 	     internal_volume,
@@ -1734,7 +1734,7 @@ on_error:
 	{
 		libbfio_handle_close(
 		 file_io_handle,
-		 error );
+		 NULL );
 	}
 	return( -1 );
 }
@@ -2244,7 +2244,7 @@ int libfvde_internal_volume_open_read(
 	if( libcnotify_verbose != 0 )
 	{
 	}
-#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+#endif
 
 	if( number_of_physical_volumes == 1 )
 	{
@@ -2387,13 +2387,13 @@ int libfvde_internal_volume_open_read(
 #endif /* defined( HAVE_DEBUG_OUTPUT ) */
 
 				if( libfvde_logical_volume_initialize(
-				      &( internal_volume->legacy_logical_volume ),
-				      internal_volume->io_handle,
-				      internal_volume->legacy_file_io_pool,
-				      logical_volume_descriptor,
-				      internal_volume->encrypted_metadata1,
-				      internal_volume->encrypted_root_plist,
-				      error ) != 1 )
+				     &( internal_volume->legacy_logical_volume ),
+				     internal_volume->io_handle,
+				     internal_volume->legacy_file_io_pool,
+				     logical_volume_descriptor,
+				     internal_volume->encrypted_metadata1,
+				     internal_volume->encrypted_root_plist,
+				     error ) != 1 )
 				{
 					libcerror_error_set(
 					 error,
@@ -2522,7 +2522,7 @@ int libfvde_internal_volume_open_read_physical_volume_files(
 	libbfio_handle_t *file_io_handle                                 = NULL;
 	libfvde_physical_volume_descriptor_t *physical_volume_descriptor = NULL;
 	libfvde_volume_header_t *volume_header                           = NULL;
-	static char *function                                            = "libfvde_internal_volume_open_read";
+	static char *function                                            = "libfvde_internal_volume_open_read_physical_volume_files";
 	int file_io_handle_is_open                                       = 0;
 	int file_io_pool_entry                                           = 0;
 	int number_of_file_io_handles                                    = 0;
@@ -2935,6 +2935,17 @@ int libfvde_volume_read_encrypted_root_plist(
 
 		return( -1 );
 	}
+	if( filename == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid filename.",
+		 function );
+
+		return( -1 );
+	}
 	filename_length = narrow_string_length(
 	                   filename );
 
@@ -3039,6 +3050,17 @@ int libfvde_volume_read_encrypted_root_plist_wide(
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
 		 "%s: invalid volume.",
+		 function );
+
+		return( -1 );
+	}
+	if( filename == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid filename.",
 		 function );
 
 		return( -1 );
@@ -3327,14 +3349,14 @@ int libfvde_volume_get_volume_group(
 	}
 #endif
 	if( libfvde_volume_group_initialize(
-	      volume_group,
-	      internal_volume->io_handle,
-	      internal_volume->physical_volume_file_io_pool,
-	      internal_volume->volume_header,
-	      internal_volume->metadata,
-	      internal_volume->encrypted_metadata1,
-	      internal_volume->encrypted_root_plist,
-	      error ) != 1 )
+	     volume_group,
+	     internal_volume->io_handle,
+	     internal_volume->physical_volume_file_io_pool,
+	     internal_volume->volume_header,
+	     internal_volume->metadata,
+	     internal_volume->encrypted_metadata1,
+	     internal_volume->encrypted_root_plist,
+	     error ) != 1 )
 	{
 		libcerror_error_set(
 		 error,
@@ -3552,10 +3574,10 @@ ssize_t libfvde_volume_read_buffer(
 	}
 #endif
 	read_count = libfvde_logical_volume_read_buffer(
-		      internal_volume->legacy_logical_volume,
-		      buffer,
-		      buffer_size,
-		      error );
+	              internal_volume->legacy_logical_volume,
+	              buffer,
+	              buffer_size,
+	              error );
 
 	if( read_count == -1 )
 	{
@@ -3629,11 +3651,11 @@ ssize_t libfvde_volume_read_buffer_at_offset(
 	}
 #endif
 	read_count = libfvde_logical_volume_read_buffer_at_offset(
-		      internal_volume->legacy_logical_volume,
-		      buffer,
-		      buffer_size,
-		      offset,
-		      error );
+	              internal_volume->legacy_logical_volume,
+	              buffer,
+	              buffer_size,
+	              offset,
+	              error );
 
 	if( read_count == -1 )
 	{
@@ -4391,7 +4413,8 @@ int libfvde_volume_get_logical_volume_encryption_method(
 		return( -1 );
 	}
 #endif
-/* TODO implement */
+/* TODO implement
+ */
 	*encryption_method = 0;
 
 #if defined( HAVE_LIBFVDE_MULTI_THREAD_SUPPORT )

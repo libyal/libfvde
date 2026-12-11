@@ -26,6 +26,10 @@
  */
 extern "C" {
 
+#if !defined( LIBFVDE_DEPRECATED )
+#define LIBFVDE_DEPRECATED
+#endif
+
 #include "ossfuzz_libbfio.h"
 #include "ossfuzz_libfvde.h"
 

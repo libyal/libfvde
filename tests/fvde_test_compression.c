@@ -118,7 +118,8 @@ int fvde_test_decompress_data(
 	libcerror_error_free(
 	 &error );
 
-/* TODO check if this test is correct */
+/* TODO check if this test is correct
+ */
 	result = libfvde_decompress_data(
 	          uncompressed_data,
 	          16,
@@ -242,6 +243,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFVDE_DLL_IMPORT ) */
+#endif
 }
 

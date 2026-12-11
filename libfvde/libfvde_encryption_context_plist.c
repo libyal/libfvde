@@ -736,7 +736,7 @@ int libfvde_encryption_context_plist_decrypt(
 		 LIBCERROR_ERROR_DOMAIN_ENCRYPTION,
 		 LIBCERROR_ENCRYPTION_ERROR_GENERIC,
 		 "%s: unable to initialize encryption context.",
-		 function);
+		 function );
 
 		goto on_error;
 	}
@@ -769,7 +769,7 @@ int libfvde_encryption_context_plist_decrypt(
 		 LIBCERROR_ERROR_DOMAIN_IO,
 		 LIBCERROR_IO_ERROR_SEEK_FAILED,
 		 "%s: unable to set keys in encryption context.",
-		 function);
+		 function );
 
 		goto on_error;
 	}
@@ -855,10 +855,10 @@ int libfvde_encryption_context_plist_decrypt(
 			xml_data_length--;
 		}
 		result = libfvde_encryption_context_plist_read_xml(
-			  plist,
-			  internal_plist->data_decrypted,
-			  xml_data_length + 1,
-			  error );
+		          plist,
+		          internal_plist->data_decrypted,
+		          xml_data_length + 1,
+		          error );
 
 		if( result == -1 )
 		{
@@ -1533,7 +1533,7 @@ int libfvde_encryption_context_plist_get_passphrase_wrapped_kek(
 			 "%s: invalid passphrase wrapped kek data size value exceeds maximum.",
 			 function );
 
-			return( -1 );
+			goto on_error;
 		}
 		safe_passphrase_wrapped_kek = (uint8_t *) memory_allocate(
 		                                           sizeof( uint8_t ) * safe_passphrase_wrapped_kek_size );
@@ -1761,7 +1761,7 @@ int libfvde_encryption_context_plist_get_kek_wrapped_volume_key(
 		 "%s: invalid kek wrapped volume key data size value exceeds maximum.",
 		 function );
 
-		return( -1 );
+		goto on_error;
 	}
 	safe_kek_wrapped_volume_key = (uint8_t *) memory_allocate(
 	                                           sizeof( uint8_t ) * safe_kek_wrapped_volume_key_size );

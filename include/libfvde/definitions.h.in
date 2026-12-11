@@ -39,16 +39,19 @@
 enum LIBFVDE_ACCESS_FLAGS
 {
 	LIBFVDE_ACCESS_FLAG_READ		= 0x01,
-/* Reserved: not supported yet */
+/* Reserved: not supported yet
+ */
 	LIBFVDE_ACCESS_FLAG_WRITE		= 0x02
 };
 
 /* The file access macros
  */
 #define LIBFVDE_OPEN_READ			( LIBFVDE_ACCESS_FLAG_READ )
-/* Reserved: not supported yet */
+/* Reserved: not supported yet
+ */
 #define LIBFVDE_OPEN_WRITE			( LIBFVDE_ACCESS_FLAG_WRITE )
-/* Reserved: not supported yet */
+/* Reserved: not supported yet
+ */
 #define LIBFVDE_OPEN_READ_WRITE			( LIBFVDE_ACCESS_FLAG_READ | LIBFVDE_ACCESS_FLAG_WRITE )
 
 /* The encryption methods

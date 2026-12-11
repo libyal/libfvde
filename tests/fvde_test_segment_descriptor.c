@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #endif
 
+#include "fvde_test_libcdata.h"
 #include "fvde_test_libcerror.h"
 #include "fvde_test_libfvde.h"
 #include "fvde_test_macros.h"
@@ -270,6 +271,201 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfvde_segment_descriptor_compare function
+ * Returns 1 if successful or 0 if not
+ */
+int fvde_test_segment_descriptor_compare(
+     void )
+{
+	libcerror_error_t *error                                = NULL;
+	libfvde_segment_descriptor_t *first_segment_descriptor  = NULL;
+	libfvde_segment_descriptor_t *second_segment_descriptor = NULL;
+	int result                                              = 0;
+
+	/* Initialize test
+	 */
+	result = libfvde_segment_descriptor_initialize(
+	          &first_segment_descriptor,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "first_segment_descriptor",
+	 first_segment_descriptor );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfvde_segment_descriptor_initialize(
+	          &second_segment_descriptor,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "second_segment_descriptor",
+	 second_segment_descriptor );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	first_segment_descriptor->logical_block_number  = 10;
+	second_segment_descriptor->logical_block_number = 20;
+
+	result = libfvde_segment_descriptor_compare(
+	          first_segment_descriptor,
+	          second_segment_descriptor,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 LIBCDATA_COMPARE_LESS );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	first_segment_descriptor->logical_block_number  = 20;
+	second_segment_descriptor->logical_block_number = 20;
+
+	result = libfvde_segment_descriptor_compare(
+	          first_segment_descriptor,
+	          second_segment_descriptor,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 LIBCDATA_COMPARE_EQUAL );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	first_segment_descriptor->logical_block_number  = 30;
+	second_segment_descriptor->logical_block_number = 20;
+
+	result = libfvde_segment_descriptor_compare(
+	          first_segment_descriptor,
+	          second_segment_descriptor,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 LIBCDATA_COMPARE_GREATER );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfvde_segment_descriptor_compare(
+	          NULL,
+	          second_segment_descriptor,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_segment_descriptor_compare(
+	          first_segment_descriptor,
+	          NULL,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfvde_segment_descriptor_free(
+	          &second_segment_descriptor,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "second_segment_descriptor",
+	 second_segment_descriptor );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfvde_segment_descriptor_free(
+	          &first_segment_descriptor,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "first_segment_descriptor",
+	 first_segment_descriptor );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( second_segment_descriptor != NULL )
+	{
+		libfvde_segment_descriptor_free(
+		 &second_segment_descriptor,
+		 NULL );
+	}
+	if( first_segment_descriptor != NULL )
+	{
+		libfvde_segment_descriptor_free(
+		 &first_segment_descriptor,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFVDE_DLL_IMPORT ) */
 
 /* The main program
@@ -296,6 +492,10 @@ int main(
 	FVDE_TEST_RUN(
 	 "libfvde_segment_descriptor_free",
 	 fvde_test_segment_descriptor_free );
+
+	FVDE_TEST_RUN(
+	 "libfvde_segment_descriptor_compare",
+	 fvde_test_segment_descriptor_compare );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFVDE_DLL_IMPORT ) */
 

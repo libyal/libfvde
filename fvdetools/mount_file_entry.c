@@ -804,8 +804,8 @@ ssize_t mount_file_entry_read_buffer_at_offset(
          libcerror_error_t **error )
 {
 	libfvde_logical_volume_t *logical_volume = NULL;
-	static char *function                     = "mount_file_entry_read_buffer_at_offset";
-	ssize_t read_count                        = 0;
+	static char *function                    = "mount_file_entry_read_buffer_at_offset";
+	ssize_t read_count                       = 0;
 
 	if( file_entry == NULL )
 	{
@@ -867,7 +867,7 @@ int mount_file_entry_get_size(
      libcerror_error_t **error )
 {
 	libfvde_logical_volume_t *logical_volume = NULL;
-	static char *function                     = "mount_file_entry_get_size";
+	static char *function                    = "mount_file_entry_get_size";
 
 	if( file_entry == NULL )
 	{

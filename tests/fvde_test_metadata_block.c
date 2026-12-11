@@ -20,7 +20,9 @@
  */
 
 #include <common.h>
+#include <byte_stream.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -33,6 +35,7 @@
 #include "fvde_test_memory.h"
 #include "fvde_test_unused.h"
 
+#include "../libfvde/libfvde_checksum.h"
 #include "../libfvde/libfvde_metadata_block.h"
 
 #if defined( __GNUC__ ) && !defined( LIBFVDE_DLL_IMPORT )
@@ -270,14 +273,206 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfvde_metadata_block_check_for_empty_block function
+ * Returns 1 if successful or 0 if not
+ */
+int fvde_test_metadata_block_check_for_empty_block(
+     void )
+{
+	uint8_t block_data[ 64 ];
+
+	libcerror_error_t *error = NULL;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	memory_set(
+	 block_data,
+	 0,
+	 64 );
+
+	result = libfvde_metadata_block_check_for_empty_block(
+	          block_data,
+	          64,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test unaligned start with empty block
+	 */
+	result = libfvde_metadata_block_check_for_empty_block(
+	          &( block_data[ 1 ] ),
+	          63,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test non-empty in initial unaligned prefix
+	 */
+	block_data[ 2 ] = 0x01;
+
+	result = libfvde_metadata_block_check_for_empty_block(
+	          &( block_data[ 1 ] ),
+	          63,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	block_data[ 2 ] = 0x00;
+
+	/* Test non-empty in aligned index prefix
+	 */
+	block_data[ 1 ] = 0x01;
+
+	result = libfvde_metadata_block_check_for_empty_block(
+	          block_data,
+	          64,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	block_data[ 1 ] = 0x00;
+
+	/* Test non-empty in aligned middle
+	 */
+	block_data[ 24 ] = 0x01;
+
+	result = libfvde_metadata_block_check_for_empty_block(
+	          block_data,
+	          64,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	block_data[ 24 ] = 0x00;
+
+	/* Test non-empty in trailing bytes
+	 */
+	block_data[ 63 ] = 0x01;
+
+	result = libfvde_metadata_block_check_for_empty_block(
+	          block_data,
+	          64,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test small block (<= 2 * sizeof( libfvde_aligned_t ))
+	 */
+	result = libfvde_metadata_block_check_for_empty_block(
+	          block_data,
+	          8,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfvde_metadata_block_check_for_empty_block(
+	          NULL,
+	          64,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_metadata_block_check_for_empty_block(
+	          block_data,
+	          (size_t) SSIZE_MAX + 1,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 /* Tests the libfvde_metadata_block_read_data function
  * Returns 1 if successful or 0 if not
  */
 int fvde_test_metadata_block_read_data(
      void )
 {
+	uint8_t block_data[ 8192 ];
+
 	libcerror_error_t *error                 = NULL;
 	libfvde_metadata_block_t *metadata_block = NULL;
+	uint32_t checksum                        = 0;
 	int result                               = 0;
 
 	/* Initialize test
@@ -299,12 +494,109 @@ int fvde_test_metadata_block_read_data(
 	 "error",
 	 error );
 
+	/* Build a valid 8192-byte metadata block
+	 */
+	memory_set(
+	 block_data,
+	 0,
+	 8192 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( block_data[ 4 ] ),
+	 0xffffffffUL );
+
+	byte_stream_copy_from_uint16_little_endian(
+	 &( block_data[ 8 ] ),
+	 1 );
+
+	byte_stream_copy_from_uint16_little_endian(
+	 &( block_data[ 10 ] ),
+	 0x0010 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( block_data[ 48 ] ),
+	 8192 );
+
+	result = libfvde_checksum_calculate_weak_crc32(
+	          &checksum,
+	          &( block_data[ 8 ] ),
+	          8184,
+	          0xffffffffUL,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( block_data[ 0 ] ),
+	 checksum );
+
+	/* Test regular cases
+	 */
+	result = libfvde_metadata_block_read_data(
+	          metadata_block,
+	          block_data,
+	          8192,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_EQUAL_UINT16(
+	 "metadata_block->type",
+	 metadata_block->type,
+	 (uint16_t) 0x0010 );
+
+	FVDE_TEST_ASSERT_EQUAL_UINT8(
+	 "metadata_block->is_lvf_wiped",
+	 metadata_block->is_lvf_wiped,
+	 (uint8_t) 0 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test LVFwiped block
+	 */
+	memory_copy(
+	 block_data,
+	 "LVFwiped",
+	 8 );
+
+	result = libfvde_metadata_block_read_data(
+	          metadata_block,
+	          block_data,
+	          8192,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_EQUAL_UINT8(
+	 "metadata_block->is_lvf_wiped",
+	 metadata_block->is_lvf_wiped,
+	 (uint8_t) 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	/* Test error cases
 	 */
 	result = libfvde_metadata_block_read_data(
 	          NULL,
-	          NULL,
-	          0,
+	          block_data,
+	          8192,
 	          &error );
 
 	FVDE_TEST_ASSERT_EQUAL_INT(
@@ -322,7 +614,127 @@ int fvde_test_metadata_block_read_data(
 	result = libfvde_metadata_block_read_data(
 	          metadata_block,
 	          NULL,
-	          0,
+	          8192,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_metadata_block_read_data(
+	          metadata_block,
+	          block_data,
+	          16,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_metadata_block_read_data(
+	          metadata_block,
+	          block_data,
+	          (size_t) SSIZE_MAX + 1,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test unsupported block size
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 &( block_data[ 48 ] ),
+	 4096 );
+
+	result = libfvde_metadata_block_read_data(
+	          metadata_block,
+	          block_data,
+	          8192,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test unsupported initial value
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 &( block_data[ 48 ] ),
+	 8192 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( block_data[ 0 ] ),
+	 checksum );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( block_data[ 4 ] ),
+	 0x12345678UL );
+
+	result = libfvde_metadata_block_read_data(
+	          metadata_block,
+	          block_data,
+	          8192,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test checksum mismatch
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 &( block_data[ 4 ] ),
+	 0xffffffffUL );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( block_data[ 0 ] ),
+	 checksum ^ 0x00000001UL );
+
+	result = libfvde_metadata_block_read_data(
+	          metadata_block,
+	          block_data,
+	          8192,
 	          &error );
 
 	FVDE_TEST_ASSERT_EQUAL_INT(
@@ -400,7 +812,9 @@ int main(
 	 "libfvde_metadata_block_free",
 	 fvde_test_metadata_block_free );
 
-	/* TODO: add tests for libfvde_metadata_block_check_for_empty_block */
+	FVDE_TEST_RUN(
+	 "libfvde_metadata_block_check_for_empty_block",
+	 fvde_test_metadata_block_check_for_empty_block );
 
 	FVDE_TEST_RUN(
 	 "libfvde_metadata_block_read_data",
@@ -415,6 +829,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFVDE_DLL_IMPORT ) */
+#endif
 }
 

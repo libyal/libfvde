@@ -151,7 +151,8 @@ int libfvde_password_pbkdf2(
 
 		goto on_error;
 	}
-/* TODO add bounds check */
+/* TODO add bounds check
+ */
 	number_of_blocks    = output_data_size / hash_size;
 	remaining_data_size = output_data_size - ( number_of_blocks * hash_size );
 	data_buffer_size    = salt_size + 4;
@@ -187,7 +188,7 @@ int libfvde_password_pbkdf2(
 	if( memory_copy(
 	     data_buffer,
 	     salt,
-	     salt_size ) == NULL)
+	     salt_size ) == NULL )
 	{
 		libcerror_error_set(
 		 error,
@@ -247,7 +248,7 @@ int libfvde_password_pbkdf2(
 		 &( data_buffer[ salt_size ] ),
 		 block_index + 1 );
 
-               	result = libhmac_sha256_calculate_hmac(
+		result = libhmac_sha256_calculate_hmac(
 		          password,
 		          password_size,
 		          data_buffer,
@@ -303,7 +304,7 @@ int libfvde_password_pbkdf2(
 				 LIBCERROR_RUNTIME_ERROR_GENERIC,
 				 "%s: unable to compute initial hmac for block %d.",
 				 function,
-				 block_index);
+				 block_index );
 
 				goto on_error;
 			}
@@ -341,7 +342,7 @@ int libfvde_password_pbkdf2(
 			 LIBCERROR_RUNTIME_ERROR_GENERIC,
 			 "%s: unable to compute initial hmac for block %d.",
 			 function,
-			 block_index);
+			 block_index );
 
 			goto on_error;
 		}

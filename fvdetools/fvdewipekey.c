@@ -82,7 +82,7 @@ void fvdewipekey_signal_handler(
       fvdetools_signal_t signal FVDETOOLS_ATTRIBUTE_UNUSED )
 {
 	libcerror_error_t *error = NULL;
-	static char *function   = "fvdewipekey_signal_handler";
+	static char *function    = "fvdewipekey_signal_handler";
 
 	FVDETOOLS_UNREFERENCED_PARAMETER( signal )
 
@@ -148,7 +148,7 @@ int main( int argc, char * const argv[] )
 	 1 );
 
 	if( libclocale_initialize(
-             "fvdetools",
+	     "fvdetools",
 	     &error ) != 1 )
 	{
 		fprintf(

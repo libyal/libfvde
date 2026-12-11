@@ -255,12 +255,12 @@ int libfvde_sector_data_read(
 			goto on_error;
 		}
 		read_count = libbfio_pool_read_buffer_at_offset(
-			      file_io_pool,
-			      file_io_pool_entry,
-			      encrypted_data,
-			      sector_data->data_size,
-			      file_offset,
-			      error );
+		              file_io_pool,
+		              file_io_pool_entry,
+		              encrypted_data,
+		              sector_data->data_size,
+		              file_offset,
+		              error );
 
 		if( read_count != (ssize_t) sector_data->data_size )
 		{
@@ -323,12 +323,12 @@ int libfvde_sector_data_read(
 	else
 	{
 		read_count = libbfio_pool_read_buffer_at_offset(
-			      file_io_pool,
-			      file_io_pool_entry,
-			      sector_data->data,
-			      sector_data->data_size,
-			      file_offset,
-			      error );
+		              file_io_pool,
+		              file_io_pool_entry,
+		              sector_data->data,
+		              sector_data->data_size,
+		              file_offset,
+		              error );
 
 		if( read_count != (ssize_t) sector_data->data_size )
 		{

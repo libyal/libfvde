@@ -40,8 +40,8 @@
 #include <windows.h>
 #endif
 
-#include "fvdetools_libcerror.h"
 #include "fvdetools_input.h"
+#include "fvdetools_libcerror.h"
 
 /* Prompts the user for a password
  * Returns 1 if successful or -1 on error

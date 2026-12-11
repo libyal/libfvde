@@ -696,6 +696,56 @@ int fvde_test_check_volume_signature_file_io_handle(
 	 "error",
 	 error );
 
+	/* Test check volume signature with valid CoreStorage signature
+	 */
+	empty_block[ 88 ] = (uint8_t) 'C';
+	empty_block[ 89 ] = (uint8_t) 'S';
+
+	result = fvde_test_open_file_io_handle(
+	          &file_io_handle,
+	          empty_block,
+	          sizeof( uint8_t ) * 512,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfvde_check_volume_signature_file_io_handle(
+	          file_io_handle,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = fvde_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	return( 1 );
 
 on_error:
@@ -778,9 +828,9 @@ int main(
 		 result,
 		 1 );
 
-	        FVDE_TEST_ASSERT_IS_NULL(
-	         "error",
-	         error );
+		FVDE_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
 	}
 	FVDE_TEST_RUN(
 	 "libfvde_get_version",
@@ -799,8 +849,7 @@ int main(
 	 fvde_test_set_codepage );
 
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
-	if( ( source != NULL )
-	 && ( volume_offset == 0 ) )
+	if( volume_offset == 0 )
 	{
 		FVDE_TEST_RUN_WITH_ARGS(
 		 "libfvde_check_volume_signature",

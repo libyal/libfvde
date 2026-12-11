@@ -20,6 +20,11 @@
  */
 
 #include <common.h>
+
+#if !defined( LIBFVDE_DEPRECATED )
+#define LIBFVDE_DEPRECATED
+#endif
+
 #include <narrow_string.h>
 #include <types.h>
 #include <wide_string.h>
@@ -32,8 +37,8 @@
 #include "pyfvde_error.h"
 #include "pyfvde_file_object_io_handle.h"
 #include "pyfvde_file_objects_io_pool.h"
-#include "pyfvde_integer.h"
 #include "pyfvde_guid.h"
+#include "pyfvde_integer.h"
 #include "pyfvde_libbfio.h"
 #include "pyfvde_libcerror.h"
 #include "pyfvde_libclocale.h"
@@ -69,7 +74,8 @@ PyMethodDef pyfvde_volume_object_methods[] = {
 	  "\n"
 	  "Signals the volume to abort the current activity." },
 
-	/* Functions to access the volume */
+	/* Functions to access the volume
+	 */
 
 	{ "open",
 	  (PyCFunction) pyfvde_volume_open,
@@ -148,7 +154,8 @@ PyMethodDef pyfvde_volume_object_methods[] = {
 	  "\n"
 	  "Retrieved the current offset within the volume data." },
 
-	/* Some Pythonesque aliases */
+	/* Some Pythonesque aliases
+	 */
 
 	{ "read",
 	  (PyCFunction) pyfvde_volume_read_buffer,
@@ -171,7 +178,8 @@ PyMethodDef pyfvde_volume_object_methods[] = {
 	  "\n"
 	  "Retrieves the current offset within the volume data." },
 
-	/* Functions to access the volume values */
+	/* Functions to access the volume values
+	 */
 
 	{ "get_size",
 	  (PyCFunction) pyfvde_volume_get_size,
@@ -208,7 +216,8 @@ PyMethodDef pyfvde_volume_object_methods[] = {
 	  "\n"
 	  "Reads the EncryptedRoot.plist from a file." },
 
-	/* Functions to access the volume group */
+	/* Functions to access the volume group
+	 */
 
 	{ "get_volume_group",
 	  (PyCFunction) pyfvde_volume_get_volume_group,
@@ -567,7 +576,7 @@ PyObject *pyfvde_volume_open(
 	if( result == -1 )
 	{
 		pyfvde_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if string object is of type Unicode.",
 		 function );
 
@@ -632,7 +641,8 @@ PyObject *pyfvde_volume_open(
 
 		Py_DecRef(
 		 utf8_string_object );
-#endif
+#endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 		if( result != 1 )
 		{
 			pyfvde_error_raise(
@@ -665,7 +675,7 @@ PyObject *pyfvde_volume_open(
 	if( result == -1 )
 	{
 		pyfvde_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if string object is of type string.",
 		 function );
 
@@ -901,10 +911,10 @@ PyObject *pyfvde_volume_open_physical_volume_files(
 	}
 	if( PyArg_ParseTupleAndKeywords(
 	     arguments,
-	      keywords,
-	      "O",
-	      keyword_list,
-	      &sequence_object ) == 0 )
+	     keywords,
+	     "O",
+	     keyword_list,
+	     &sequence_object ) == 0 )
 	{
 		return( NULL );
 	}
@@ -991,8 +1001,8 @@ PyObject *pyfvde_volume_open_physical_volume_files(
 		PyErr_Clear();
 
 		result = PyObject_IsInstance(
-			  string_object,
-			  (PyObject *) &PyUnicode_Type );
+		          string_object,
+		          (PyObject *) &PyUnicode_Type );
 
 		if( result == -1 )
 		{
@@ -1010,12 +1020,12 @@ PyObject *pyfvde_volume_open_physical_volume_files(
 
 #if PY_MAJOR_VERSION >= 3
 			result = PyObject_IsInstance(
-				  string_object,
-				  (PyObject *) &PyBytes_Type );
+			          string_object,
+			          (PyObject *) &PyBytes_Type );
 #else
 			result = PyObject_IsInstance(
-				  string_object,
-				  (PyObject *) &PyString_Type );
+			          string_object,
+			          (PyObject *) &PyString_Type );
 #endif
 			if( result == -1 )
 			{
@@ -1078,10 +1088,10 @@ PyObject *pyfvde_volume_open_physical_volume_files(
 			                      string_object );
 #endif
 			filename_string_object = PyUnicode_Decode(
-						  narrow_string,
-						  narrow_string_size,
-						  PyUnicode_GetDefaultEncoding(),
-						  NULL );
+			                          narrow_string,
+			                          narrow_string_size,
+			                          PyUnicode_GetDefaultEncoding(),
+			                          NULL );
 
 			if( filename_string_object == NULL )
 			{
@@ -1118,7 +1128,7 @@ PyObject *pyfvde_volume_open_physical_volume_files(
 #endif
 		filename_length = narrow_string_length(
 		                   filename );
-#endif
+#endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
 
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		filenames[ filename_index ] = (wchar_t *) PyMem_Malloc(
@@ -1247,10 +1257,12 @@ on_error:
 	}
 	if( filenames != NULL )
 	{
-		for( ; filename_index > 0; filename_index-- )
+		while( filename_index > 0 )
 		{
 			PyMem_Free(
 			 filenames[ filename_index - 1 ] );
+
+			filename_index--;
 		}
 		PyMem_Free(
 		 filenames );
@@ -1875,7 +1887,7 @@ PyObject *pyfvde_volume_seek_offset(
 
 	Py_END_ALLOW_THREADS
 
- 	if( offset == -1 )
+	if( offset == -1 )
 	{
 		pyfvde_error_raise(
 		 error,
@@ -2151,7 +2163,7 @@ PyObject *pyfvde_volume_set_password(
 	if( result == -1 )
 	{
 		pyfvde_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if string object is of type Unicode.",
 		 function );
 
@@ -2218,7 +2230,7 @@ PyObject *pyfvde_volume_set_password(
 	if( result == -1 )
 	{
 		pyfvde_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if string object is of type string.",
 		 function );
 
@@ -2420,7 +2432,7 @@ PyObject *pyfvde_volume_set_recovery_password(
 	if( result == -1 )
 	{
 		pyfvde_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if string object is of type Unicode.",
 		 function );
 
@@ -2487,7 +2499,7 @@ PyObject *pyfvde_volume_set_recovery_password(
 	if( result == -1 )
 	{
 		pyfvde_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if string object is of type string.",
 		 function );
 
@@ -2681,7 +2693,7 @@ PyObject *pyfvde_volume_read_encrypted_root_plist(
 	if( result == -1 )
 	{
 		pyfvde_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if string object is of type Unicode.",
 		 function );
 
@@ -2744,7 +2756,7 @@ PyObject *pyfvde_volume_read_encrypted_root_plist(
 	if( result == -1 )
 	{
 		pyfvde_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if string object is of type string.",
 		 function );
 

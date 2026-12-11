@@ -226,7 +226,12 @@ int mount_handle_initialize(
 		 "%s: unable to clear mount handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *mount_handle );
+
+		*mount_handle = NULL;
+
+		return( -1 );
 	}
 	if( mount_file_system_initialize(
 	     &( ( *mount_handle )->file_system ),
@@ -844,7 +849,8 @@ int mount_handle_open(
 
 		goto on_error;
 	}
-/* TODO control maximum number of open handles */
+/* TODO control maximum number of open handles
+ */
 	if( libbfio_pool_initialize(
 	     &( mount_handle->physical_volume_file_io_pool ),
 	     number_of_filenames,
@@ -1096,7 +1102,7 @@ int mount_handle_open(
 		}
 		result = libfvde_logical_volume_unlock(
 		          logical_volume,
-			          error );
+		          error );
 
 		if( result == -1 )
 		{
@@ -1112,7 +1118,8 @@ int mount_handle_open(
 		else if( ( result == 0 )
 		      && ( mount_handle->unattended_mode == 0 ) )
 		{
-/* TODO print logical volume identifier and/or name */
+/* TODO print logical volume identifier and/or name
+ */
 			fprintf(
 			 stdout,
 			 "Logical volume: %d is locked and a password is needed to unlock it.\n\n",
@@ -1159,10 +1166,20 @@ int mount_handle_open(
 
 					goto on_error;
 				}
-				memory_set(
-				 password,
-				 0,
-				 64 );
+				if( memory_set(
+				     password,
+				     0,
+				     64 ) == NULL )
+				{
+					libcerror_error_set(
+					 error,
+					 LIBCERROR_ERROR_DOMAIN_MEMORY,
+					 LIBCERROR_MEMORY_ERROR_SET_FAILED,
+					 "%s: unable to clear password.",
+					 function );
+
+					goto on_error;
+				}
 			}
 			fprintf(
 			 stdout,

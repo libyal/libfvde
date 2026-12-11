@@ -93,7 +93,7 @@ int libfvde_volume_group_free(
 
 LIBFVDE_EXTERN \
 int libfvde_volume_group_get_identifier(
-     libfvde_volume_t *volume,
+     libfvde_volume_group_t *volume_group,
      uint8_t *uuid_data,
      size_t uuid_data_size,
      libcerror_error_t **error );

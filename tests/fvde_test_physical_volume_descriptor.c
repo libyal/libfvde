@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -270,6 +271,224 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfvde_physical_volume_descriptor_get_identifier function
+ * Returns 1 if successful or 0 if not
+ */
+int fvde_test_physical_volume_descriptor_get_identifier(
+     void )
+{
+	uint8_t expected_uuid_data[ 16 ] = {
+		0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10 };
+
+	uint8_t uuid_data[ 16 ];
+
+	libcerror_error_t *error                                         = NULL;
+	libfvde_physical_volume_descriptor_t *physical_volume_descriptor = NULL;
+	int result                                                       = 0;
+
+#if defined( HAVE_FVDE_TEST_MEMORY )
+	int number_of_memcpy_fail_tests                                  = 1;
+	int test_number                                                  = 0;
+#endif
+
+	/* Initialize test
+	 */
+	result = libfvde_physical_volume_descriptor_initialize(
+	          &physical_volume_descriptor,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "physical_volume_descriptor",
+	 physical_volume_descriptor );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	memory_copy(
+	 physical_volume_descriptor->identifier,
+	 expected_uuid_data,
+	 16 );
+
+	/* Test regular cases
+	 */
+	result = libfvde_physical_volume_descriptor_get_identifier(
+	          physical_volume_descriptor,
+	          uuid_data,
+	          16,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = memory_compare(
+	          uuid_data,
+	          expected_uuid_data,
+	          16 );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test error cases
+	 */
+	result = libfvde_physical_volume_descriptor_get_identifier(
+	          NULL,
+	          uuid_data,
+	          16,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_physical_volume_descriptor_get_identifier(
+	          physical_volume_descriptor,
+	          NULL,
+	          16,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_physical_volume_descriptor_get_identifier(
+	          physical_volume_descriptor,
+	          uuid_data,
+	          0,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_physical_volume_descriptor_get_identifier(
+	          physical_volume_descriptor,
+	          uuid_data,
+	          (size_t) SSIZE_MAX + 1,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_FVDE_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < number_of_memcpy_fail_tests;
+	     test_number++ )
+	{
+		/* Test libfvde_physical_volume_descriptor_get_identifier with memcpy failing
+		 */
+		fvde_test_memcpy_attempts_before_fail = test_number;
+
+		result = libfvde_physical_volume_descriptor_get_identifier(
+		          physical_volume_descriptor,
+		          uuid_data,
+		          16,
+		          &error );
+
+		if( fvde_test_memcpy_attempts_before_fail != -1 )
+		{
+			fvde_test_memcpy_attempts_before_fail = -1;
+		}
+		else
+		{
+			FVDE_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FVDE_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_FVDE_TEST_MEMORY ) */
+
+	/* Clean up
+	 */
+	result = libfvde_physical_volume_descriptor_free(
+	          &physical_volume_descriptor,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "physical_volume_descriptor",
+	 physical_volume_descriptor );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( physical_volume_descriptor != NULL )
+	{
+		libfvde_physical_volume_descriptor_free(
+		 &physical_volume_descriptor,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFVDE_DLL_IMPORT ) */
 
 /* The main program
@@ -297,6 +516,10 @@ int main(
 	 "libfvde_physical_volume_descriptor_free",
 	 fvde_test_physical_volume_descriptor_free );
 
+	FVDE_TEST_RUN(
+	 "libfvde_physical_volume_descriptor_get_identifier",
+	 fvde_test_physical_volume_descriptor_get_identifier );
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFVDE_DLL_IMPORT ) */
 
 	return( EXIT_SUCCESS );
@@ -306,6 +529,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFVDE_DLL_IMPORT ) */
+#endif
 }
 

@@ -25,8 +25,8 @@
 #include <common.h>
 #include <types.h>
 
-#include "pyfvde_libfvde.h"
 #include "pyfvde_libbfio.h"
+#include "pyfvde_libfvde.h"
 #include "pyfvde_python.h"
 
 #if defined( __cplusplus )

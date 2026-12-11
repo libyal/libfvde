@@ -815,7 +815,8 @@ int info_handle_open(
 
 		goto on_error;
 	}
-/* TODO control maximum number of open handles */
+/* TODO control maximum number of open handles
+ */
 	if( libbfio_pool_initialize(
 	     &( info_handle->physical_volume_file_io_pool ),
 	     number_of_filenames,
@@ -1083,7 +1084,8 @@ int info_handle_open(
 		else if( ( result == 0 )
 		      && ( info_handle->unattended_mode == 0 ) )
 		{
-/* TODO print logical volume identifier and/or name */
+/* TODO print logical volume identifier and/or name
+ */
 			fprintf(
 			 stdout,
 			 "Logical volume: %d is locked and a password is needed to unlock it.\n\n",
@@ -1130,10 +1132,20 @@ int info_handle_open(
 
 					goto on_error;
 				}
-				memory_set(
-				 password,
-				 0,
-				 64 );
+				if( memory_set(
+				     password,
+				     0,
+				     64 ) == NULL )
+				{
+					libcerror_error_set(
+					 error,
+					 LIBCERROR_ERROR_DOMAIN_MEMORY,
+					 LIBCERROR_MEMORY_ERROR_SET_FAILED,
+					 "%s: unable to clear password.",
+					 function );
+
+					goto on_error;
+				}
 			}
 			fprintf(
 			 stdout,
@@ -1407,18 +1419,18 @@ int info_handle_uuid_value_fprint(
 	}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libfguid_identifier_copy_to_utf16_string(
-		  uuid,
-		  (uint16_t *) uuid_string,
-		  48,
-		  LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
-		  error );
+	          uuid,
+	          (uint16_t *) uuid_string,
+	          48,
+	          LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
+	          error );
 #else
 	result = libfguid_identifier_copy_to_utf8_string(
-		  uuid,
-		  (uint8_t *) uuid_string,
-		  48,
-		  LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
-		  error );
+	          uuid,
+	          (uint8_t *) uuid_string,
+	          48,
+	          LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
+	          error );
 #endif
 	if( result != 1 )
 	{
