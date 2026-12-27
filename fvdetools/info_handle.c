@@ -1474,7 +1474,7 @@ on_error:
 	return( -1 );
 }
 
-/* Prints physcial volume information
+/* Prints physical volume information
  * Returns 1 if successful or -1 on error
  */
 int info_handle_physical_volume_fprint(

@@ -147,7 +147,7 @@ int libfvde_logical_volume_initialize(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
-		 "%s: unable to initialise keyring.",
+		 "%s: unable to initialize keyring.",
 		 function );
 
 		goto on_error;

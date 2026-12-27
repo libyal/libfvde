@@ -5,7 +5,7 @@ The CS format is used by Mac OS X, as of Lion (10.7), to encrypt data on a stora
 Project information:
 
 * Status: experimental
-* Licence: LGPL-3.0-or-later
+* License: LGPL-3.0-or-later
 
 Supported Core Storage implementations:
 

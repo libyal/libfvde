@@ -210,6 +210,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\tests\fvde_test_libcaes.h"
+				>
+			</File>
+			<File
 				RelativePath="..\..\tests\fvde_test_libcerror.h"
 				>
 			</File>

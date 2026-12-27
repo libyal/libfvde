@@ -1809,6 +1809,66 @@ int libfvde_volume_close(
 		}
 	}
 #endif
+	if( internal_volume->legacy_logical_volume != NULL )
+	{
+		if( libfvde_logical_volume_free(
+		     &( internal_volume->legacy_logical_volume ),
+		     error ) != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+			 "%s: unable to free logical volume.",
+			 function );
+
+			result = -1;
+		}
+	}
+	if( internal_volume->legacy_file_io_pool != NULL )
+	{
+		if( libbfio_pool_remove_handle(
+		     internal_volume->legacy_file_io_pool,
+		     0,
+		     &legacy_file_io_handle,
+		     error ) != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_REMOVE_FAILED,
+			 "%s: unable to remove file IO handle from legacy file IO pool.",
+			 function );
+
+			result = -1;
+		}
+		if( libbfio_pool_close_all(
+		     internal_volume->legacy_file_io_pool,
+		     error ) != 0 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_IO,
+			 LIBCERROR_IO_ERROR_CLOSE_FAILED,
+			 "%s: unable to close legacy file IO pool.",
+			 function );
+
+			result = -1;
+		}
+		if( libbfio_pool_free(
+		     &( internal_volume->legacy_file_io_pool ),
+		     error ) != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+			 "%s: unable to free legacy file IO pool.",
+			 function );
+
+			result = -1;
+		}
+	}
 	if( internal_volume->file_io_handle_opened_in_library != 0 )
 	{
 		if( libbfio_handle_close(
@@ -1954,66 +2014,6 @@ int libfvde_volume_close(
 			result = -1;
 		}
 	}
-	if( internal_volume->legacy_logical_volume != NULL )
-	{
-		if( libfvde_logical_volume_free(
-		     &( internal_volume->legacy_logical_volume ),
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
-			 "%s: unable to free logical volume.",
-			 function );
-
-			result = -1;
-		}
-	}
-	if( internal_volume->legacy_file_io_pool != NULL )
-	{
-		if( libbfio_pool_remove_handle(
-		     internal_volume->legacy_file_io_pool,
-		     0,
-		     &legacy_file_io_handle,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-			 "%s: unable to set file IO handle in pool.",
-			 function );
-
-			result = -1;
-		}
-		if( libbfio_pool_close_all(
-		     internal_volume->legacy_file_io_pool,
-		     error ) != 0 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_IO,
-			 LIBCERROR_IO_ERROR_CLOSE_FAILED,
-			 "%s: unable to close legacy file IO pool.",
-			 function );
-
-			result = -1;
-		}
-		if( libbfio_pool_free(
-		     &( internal_volume->legacy_file_io_pool ),
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
-			 "%s: unable to free legacy file IO pool.",
-			 function );
-
-			result = -1;
-		}
-	}
 #if defined( HAVE_LIBFVDE_MULTI_THREAD_SUPPORT )
 	if( libcthreads_read_write_lock_release_for_write(
 	     internal_volume->read_write_lock,
@@ -2040,6 +2040,7 @@ int libfvde_internal_volume_open_read(
      libbfio_handle_t *file_io_handle,
      libcerror_error_t **error )
 {
+	libbfio_handle_t *legacy_file_io_handle                        = NULL;
 	libfvde_logical_volume_descriptor_t *logical_volume_descriptor = NULL;
 	libfvde_metadata_t *metadata                                   = NULL;
 	libfvde_metadata_t *safe_metadata                              = NULL;
@@ -2486,8 +2487,26 @@ on_error:
 	}
 	if( internal_volume->legacy_file_io_pool != NULL )
 	{
+		libbfio_pool_remove_handle(
+		 internal_volume->legacy_file_io_pool,
+		 0,
+		 &legacy_file_io_handle,
+		 NULL );
+
 		libbfio_pool_free(
 		 &( internal_volume->legacy_file_io_pool ),
+		 NULL );
+	}
+	if( internal_volume->encrypted_metadata2 != NULL )
+	{
+		libfvde_encrypted_metadata_free(
+		 &( internal_volume->encrypted_metadata2 ),
+		 NULL );
+	}
+	if( internal_volume->encrypted_metadata1 != NULL )
+	{
+		libfvde_encrypted_metadata_free(
+		 &( internal_volume->encrypted_metadata1 ),
 		 NULL );
 	}
 	if( internal_volume->metadata != NULL )

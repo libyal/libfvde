@@ -15,6 +15,7 @@ MSVSCPP_FILES = \
 	fvde_test_metadata/fvde_test_metadata.vcproj \
 	fvde_test_metadata_block/fvde_test_metadata_block.vcproj \
 	fvde_test_notify/fvde_test_notify.vcproj \
+	fvde_test_password/fvde_test_password.vcproj \
 	fvde_test_physical_volume/fvde_test_physical_volume.vcproj \
 	fvde_test_physical_volume_descriptor/fvde_test_physical_volume_descriptor.vcproj \
 	fvde_test_sector_data/fvde_test_sector_data.vcproj \

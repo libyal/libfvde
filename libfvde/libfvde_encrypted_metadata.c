@@ -112,7 +112,7 @@ int libfvde_encrypted_metadata_initialize(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_MEMORY,
 		 LIBCERROR_MEMORY_ERROR_SET_FAILED,
-		 "%s: unable to clear encryped metadata.",
+		 "%s: unable to clear encrypted metadata.",
 		 function );
 
 		memory_free(
@@ -5637,7 +5637,7 @@ int libfvde_encrypted_metadata_read_from_file_io_handle(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to determine if encrypted medadata block data is empty.",
+			 "%s: unable to determine if encrypted metadata block data is empty.",
 			 function );
 
 			goto on_error;
@@ -6684,7 +6684,7 @@ int libfvde_encrypted_metadata_get_logical_volume_descriptor_by_index(
 }
 
 /* Retrieves the logical volume descriptor with a specific object identifier
- * Returns 1 if successful, 0 if no such volume desciptor or -1 on error
+ * Returns 1 if successful, 0 if no such volume descriptor or -1 on error
  */
 int libfvde_encrypted_metadata_get_logical_volume_descriptor_by_object_identifier(
      libfvde_encrypted_metadata_t *encrypted_metadata,
@@ -6779,7 +6779,7 @@ int libfvde_encrypted_metadata_get_logical_volume_descriptor_by_object_identifie
 }
 
 /* Retrieves the last logical volume descriptor
- * Returns 1 if successful, 0 if no such volume desciptor or -1 on error
+ * Returns 1 if successful, 0 if no such volume descriptor or -1 on error
  */
 int libfvde_encrypted_metadata_get_last_logical_volume_descriptor(
      libfvde_encrypted_metadata_t *encrypted_metadata,

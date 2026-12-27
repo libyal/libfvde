@@ -96,7 +96,7 @@ struct info_handle
 	 */
 	int unattended_mode;
 
-	/* Value to indicate if abort was signalled
+	/* Value to indicate if abort was signaled
 	 */
 	int abort;
 };
