@@ -1,7 +1,7 @@
 /*
  * Tools signal functions test program
  *
- * Copyright (C) 2010-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2011-2026, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #endif
 
+#include "fvde_test_function_hooks.h"
 #include "fvde_test_libcerror.h"
 #include "fvde_test_macros.h"
 #include "fvde_test_unused.h"
@@ -73,13 +74,6 @@ on_error:
 	return( 0 );
 }
 
-#if defined( _MSC_VER )
-
-	/* TODO add tests for fvdetools_signal_initialize_memory_debug
-	 */
-
-#endif /* defined( _MSC_VER ) */
-
 #endif /* defined( WINAPI ) */
 
 /* Tests the fvdetools_signal_attach function
@@ -124,6 +118,35 @@ int fvde_test_tools_signal_attach(
 	libcerror_error_free(
 	 &error );
 
+#if !defined( WINAPI ) && defined( FVDE_TEST_FUNCTION_HOOKS )
+	/* Test error cases with the signal function failing
+	 */
+	fvde_test_signal_attempts_before_fail = 0;
+
+	result = fvdetools_signal_attach(
+	          fvde_test_tools_signal_handler_function,
+	          &error );
+
+	if( fvde_test_signal_attempts_before_fail != -1 )
+	{
+		fvde_test_signal_attempts_before_fail = -1;
+	}
+	else
+	{
+		FVDE_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FVDE_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* !defined( WINAPI ) && defined( FVDE_TEST_FUNCTION_HOOKS ) */
+
 	return( 1 );
 
 on_error:
@@ -158,6 +181,47 @@ int fvde_test_tools_signal_detach(
 	 "error",
 	 error );
 
+#if !defined( WINAPI ) && defined( FVDE_TEST_FUNCTION_HOOKS )
+	/* Test error cases with the signal function failing
+	 */
+	fvde_test_signal_attempts_before_fail = 0;
+
+	result = fvdetools_signal_detach(
+	          &error );
+
+	if( fvde_test_signal_attempts_before_fail != -1 )
+	{
+		fvde_test_signal_attempts_before_fail = -1;
+	}
+	else
+	{
+		FVDE_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FVDE_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Restore the default signal handler
+	 */
+	result = fvdetools_signal_detach(
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* !defined( WINAPI ) && defined( FVDE_TEST_FUNCTION_HOOKS ) */
+
 	return( 1 );
 
 on_error:
@@ -188,28 +252,20 @@ int main(
 
 	FVDE_TEST_RUN(
 	 "fvdetools_signal_handler",
-	 fvde_test_tools_signal_handler )
-
-#if defined( _MSC_VER )
-
-	/* TODO add tests for fvdetools_signal_initialize_memory_debug
-	 */
-
-#endif /* defined( _MSC_VER ) */
+	 fvde_test_tools_signal_handler );
 
 #endif /* defined( WINAPI ) */
 
 	FVDE_TEST_RUN(
 	 "fvdetools_signal_attach",
-	 fvde_test_tools_signal_attach )
+	 fvde_test_tools_signal_attach );
 
 	FVDE_TEST_RUN(
 	 "fvdetools_signal_detach",
-	 fvde_test_tools_signal_detach )
+	 fvde_test_tools_signal_detach );
 
 	return( EXIT_SUCCESS );
 
 on_error:
 	return( EXIT_FAILURE );
 }
-

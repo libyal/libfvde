@@ -367,15 +367,20 @@ int fvde_test_volume_data_handle_read_sector(
 	libfvde_io_handle_t *io_handle                   = NULL;
 	libfvde_sector_data_t *sector_data               = NULL;
 	libfvde_volume_data_handle_t *volume_data_handle = NULL;
+	void *memset_result                              = NULL;
 	int entry_index                                  = 0;
 	int result                                       = 0;
 
 	/* Initialize test
 	 */
-	memory_set(
-	 sector_buffer,
-	 0x5a,
-	 512 );
+	memset_result = memory_set(
+	                 sector_buffer,
+	                 0x5a,
+	                512 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	result = libfvde_io_handle_initialize(
 	          &io_handle,

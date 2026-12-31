@@ -111965,8 +111965,39 @@ uint8_t fvde_test_encrypted_context_plist_data5[ 624 ] = {
 	0x63, 0x74, 0x3e, 0x0a, 0x3c, 0x2f, 0x70, 0x6c, 0x69, 0x73, 0x74, 0x3e, 0x0a, 0x20, 0x20, 0x20
 };
 
+uint8_t fvde_test_encrypted_context_plist_data6[ 263 ] = {
+	0x3c, 0x3f, 0x78, 0x6d, 0x6c, 0x20, 0x76, 0x65, 0x72, 0x73, 0x69, 0x6f, 0x6e, 0x3d, 0x22, 0x31,
+	0x2e, 0x30, 0x22, 0x20, 0x65, 0x6e, 0x63, 0x6f, 0x64, 0x69, 0x6e, 0x67, 0x3d, 0x22, 0x55, 0x54,
+	0x46, 0x2d, 0x38, 0x22, 0x3f, 0x3e, 0x0a, 0x3c, 0x21, 0x44, 0x4f, 0x43, 0x54, 0x59, 0x50, 0x45,
+	0x20, 0x70, 0x6c, 0x69, 0x73, 0x74, 0x20, 0x50, 0x55, 0x42, 0x4c, 0x49, 0x43, 0x20, 0x22, 0x2d,
+	0x2f, 0x2f, 0x41, 0x70, 0x70, 0x6c, 0x65, 0x2f, 0x2f, 0x44, 0x54, 0x44, 0x20, 0x50, 0x4c, 0x49,
+	0x53, 0x54, 0x20, 0x31, 0x2e, 0x30, 0x2f, 0x2f, 0x45, 0x4e, 0x22, 0x20, 0x22, 0x68, 0x74, 0x74,
+	0x70, 0x3a, 0x2f, 0x2f, 0x77, 0x77, 0x77, 0x2e, 0x61, 0x70, 0x70, 0x6c, 0x65, 0x2e, 0x63, 0x6f,
+	0x6d, 0x2f, 0x44, 0x54, 0x44, 0x73, 0x2f, 0x50, 0x72, 0x6f, 0x70, 0x65, 0x72, 0x74, 0x79, 0x4c,
+	0x69, 0x73, 0x74, 0x2d, 0x31, 0x2e, 0x30, 0x2e, 0x64, 0x74, 0x64, 0x22, 0x3e, 0x0a, 0x3c, 0x70,
+	0x6c, 0x69, 0x73, 0x74, 0x20, 0x76, 0x65, 0x72, 0x73, 0x69, 0x6f, 0x6e, 0x3d, 0x22, 0x31, 0x2e,
+	0x30, 0x22, 0x3e, 0x0a, 0x3c, 0x64, 0x69, 0x63, 0x74, 0x3e, 0x0a, 0x09, 0x3c, 0x6b, 0x65, 0x79,
+	0x3e, 0x63, 0x6f, 0x6d, 0x2e, 0x61, 0x70, 0x70, 0x6c, 0x65, 0x2e, 0x63, 0x6f, 0x72, 0x65, 0x73,
+	0x74, 0x6f, 0x72, 0x61, 0x67, 0x65, 0x2e, 0x6c, 0x76, 0x66, 0x2e, 0x65, 0x6e, 0x63, 0x72, 0x79,
+	0x70, 0x74, 0x69, 0x6f, 0x6e, 0x2e, 0x63, 0x6f, 0x6e, 0x74, 0x65, 0x78, 0x74, 0x3c, 0x2f, 0x6b,
+	0x65, 0x79, 0x3e, 0x0a, 0x09, 0x3c, 0x64, 0x69, 0x63, 0x74, 0x3e, 0x0a, 0x09, 0x3c, 0x2f, 0x64,
+	0x69, 0x63, 0x74, 0x3e, 0x0a, 0x3c, 0x2f, 0x64, 0x69, 0x63, 0x74, 0x3e, 0x0a, 0x3c, 0x2f, 0x70,
+	0x6c, 0x69, 0x73, 0x74, 0x3e, 0x0a, 0x00 };
+
 uint8_t fvde_test_encrypted_context_plist_invalid_data1[ 15 ] = {
 	0x3c, 0x64, 0x69, 0x63, 0x74, 0x3e, 0x3c, 0x2f, 0x64, 0x69, 0x63, 0x74, 0x78, 0x3e, 0x00
+};
+
+uint8_t fvde_test_encrypted_context_plist_key1[ 16 ] = {
+	0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f
+};
+
+uint8_t fvde_test_encrypted_context_plist_tweak_key1[ 16 ] = {
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+};
+
+uint8_t fvde_test_encrypted_context_plist_tweak_value1[ 16 ] = {
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
 
 /* Tests the libfvde_encryption_context_plist_initialize function
@@ -112473,6 +112504,61 @@ int fvde_test_encryption_context_plist_read_xml(
 	 "result",
 	 result,
 	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Clean up
+	 */
+	result = libfvde_encryption_context_plist_free(
+	          &encryption_context_plist,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "encryption_context_plist",
+	 encryption_context_plist );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Initialize test
+	 */
+	result = libfvde_encryption_context_plist_initialize(
+	          &encryption_context_plist,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "encryption_context_plist",
+	 encryption_context_plist );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular case where plist root element wraps encryption context
+	 */
+	result = libfvde_encryption_context_plist_read_xml(
+	          encryption_context_plist,
+	          fvde_test_encrypted_context_plist_data6,
+	          263,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
 
 	FVDE_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -113414,6 +113500,23 @@ int fvde_test_encryption_context_plist_set_data(
 	 "error",
 	 error );
 
+	/* Test regular case where read_xml returns 0
+	 */
+	result = libfvde_encryption_context_plist_set_data(
+	          encryption_context_plist,
+	          fvde_test_encrypted_context_plist_data6,
+	          263,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	/* Test error cases
 	 */
 	result = libfvde_encryption_context_plist_set_data(
@@ -114002,29 +114105,15 @@ on_error:
 int fvde_test_encryption_context_plist_decrypt(
      void )
 {
-	uint8_t key[ 16 ]                                            =
-	{
-		0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07,
-		0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f
-	};
-	uint8_t tweak_key[ 16 ]                                      =
-	{
-		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
-	};
-	uint8_t tweak_value[ 16 ]                                    =
-	{
-		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
-	};
 	uint8_t garbage_data[ 64 ];
 	uint8_t data[ 624 ];
-	void *memset_result                                          = NULL;
-	uint8_t *ciphertext                                          = NULL;
+
 	libbfio_handle_t *file_io_handle                             = NULL;
 	libcaes_tweaked_context_t *tweaked_context                   = NULL;
 	libcerror_error_t *error                                     = NULL;
 	libfvde_encryption_context_plist_t *encryption_context_plist = NULL;
+	uint8_t *ciphertext                                          = NULL;
+	void *memset_result                                          = NULL;
 	size64_t data_size                                           = 0;
 	size_t ciphertext_size                                       = 0;
 	int result                                                   = 0;
@@ -114039,7 +114128,7 @@ int fvde_test_encryption_context_plist_decrypt(
 	 */
 	result = libfvde_encryption_context_plist_decrypt(
 	          NULL,
-	          key,
+	          fvde_test_encrypted_context_plist_key1,
 	          128,
 	          &error );
 
@@ -114076,7 +114165,7 @@ int fvde_test_encryption_context_plist_decrypt(
 
 	result = libfvde_encryption_context_plist_decrypt(
 	          encryption_context_plist,
-	          key,
+	          fvde_test_encrypted_context_plist_key1,
 	          128,
 	          &error );
 
@@ -114185,7 +114274,7 @@ int fvde_test_encryption_context_plist_decrypt(
 
 	result = libfvde_encryption_context_plist_decrypt(
 	          encryption_context_plist,
-	          key,
+	          fvde_test_encrypted_context_plist_key1,
 	          128,
 	          &error );
 
@@ -114275,9 +114364,9 @@ int fvde_test_encryption_context_plist_decrypt(
 	result = libcaes_tweaked_context_set_keys(
 	          tweaked_context,
 	          LIBCAES_CRYPT_MODE_ENCRYPT,
-	          key,
+	          fvde_test_encrypted_context_plist_key1,
 	          128,
-	          tweak_key,
+	          fvde_test_encrypted_context_plist_tweak_key1,
 	          128,
 	          &error );
 
@@ -114295,14 +114384,14 @@ int fvde_test_encryption_context_plist_decrypt(
 	ciphertext = (uint8_t *) memory_allocate(
 	                          sizeof( uint8_t ) * ciphertext_size );
 
-	if( ciphertext == NULL )
-	{
-		goto on_error;
-	}
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "ciphertext",
+	 ciphertext );
+
 	result = libcaes_crypt_xts(
 	          tweaked_context,
 	          LIBCAES_CRYPT_MODE_ENCRYPT,
-	          tweak_value,
+	          fvde_test_encrypted_context_plist_tweak_value1,
 	          16,
 	          fvde_test_encrypted_context_plist_data5,
 	          sizeof( fvde_test_encrypted_context_plist_data5 ),
@@ -114401,7 +114490,7 @@ int fvde_test_encryption_context_plist_decrypt(
 
 	result = libfvde_encryption_context_plist_decrypt(
 	          encryption_context_plist,
-	          key,
+	          fvde_test_encrypted_context_plist_key1,
 	          128,
 	          &error );
 
@@ -114460,7 +114549,7 @@ int fvde_test_encryption_context_plist_decrypt(
 
 	result = libfvde_encryption_context_plist_decrypt(
 	          encryption_context_plist,
-	          key,
+	          fvde_test_encrypted_context_plist_key1,
 	          128,
 	          &error );
 
@@ -114593,7 +114682,7 @@ int fvde_test_encryption_context_plist_decrypt(
 
 		result = libfvde_encryption_context_plist_decrypt(
 		          encryption_context_plist,
-		          key,
+		          fvde_test_encrypted_context_plist_key1,
 		          128,
 		          &error );
 
@@ -114626,7 +114715,7 @@ int fvde_test_encryption_context_plist_decrypt(
 
 		result = libfvde_encryption_context_plist_decrypt(
 		          encryption_context_plist,
-		          key,
+		          fvde_test_encrypted_context_plist_key1,
 		          128,
 		          &error );
 

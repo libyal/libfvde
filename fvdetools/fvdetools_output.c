@@ -131,10 +131,10 @@ void fvdetools_output_version_fprint(
 	{
 		return;
 	}
-        fprintf(
+	fprintf(
 	 stream,
 	 "%s %s\n\n",
-         program,
+	 program,
 	 LIBFVDE_VERSION_STRING );
 }
 

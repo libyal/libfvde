@@ -858,8 +858,8 @@ int fvde_test_huffman_tree_get_symbol_from_bit_stream(
 
 /* TODO add byte stream seek function
  */
-        bit_stream->byte_stream_offset = 2627;
-        bit_stream->bit_buffer_size    = 0;
+	bit_stream->byte_stream_offset = 2627;
+	bit_stream->bit_buffer_size    = 0;
 
 	result = libfvde_huffman_tree_get_symbol_from_bit_stream(
 	          huffman_tree,
@@ -867,7 +867,7 @@ int fvde_test_huffman_tree_get_symbol_from_bit_stream(
 	          &symbol,
 	          &error );
 
-        bit_stream->byte_stream_offset = 2;
+	bit_stream->byte_stream_offset = 2;
 
 	FVDE_TEST_ASSERT_EQUAL_INT(
 	 "result",

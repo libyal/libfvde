@@ -278,6 +278,22 @@ int fvde_test_check_volume_signature(
 	libcerror_error_free(
 	 &error );
 
+	result = libfvde_check_volume_signature(
+	          "fvde_test_nonexistent_volume.raw",
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	if( source != NULL )
 	{
 #if defined( HAVE_FVDE_TEST_MEMORY )
@@ -388,6 +404,22 @@ int fvde_test_check_volume_signature_wide(
 
 	result = libfvde_check_volume_signature_wide(
 	          L"",
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_check_volume_signature_wide(
+	          L"fvde_test_nonexistent_volume.raw",
 	          &error );
 
 	FVDE_TEST_ASSERT_EQUAL_INT(
@@ -741,6 +773,70 @@ int fvde_test_check_volume_signature_file_io_handle(
 	 "result",
 	 result,
 	 0 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test check volume signature with closed file IO handle
+	 */
+	result = libbfio_memory_range_initialize(
+	          &file_io_handle,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_memory_range_set(
+	          file_io_handle,
+	          empty_block,
+	          sizeof( uint8_t ) * 512,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfvde_check_volume_signature_file_io_handle(
+	          file_io_handle,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_handle_free(
+	          &file_io_handle,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "file_io_handle",
+	 file_io_handle );
 
 	FVDE_TEST_ASSERT_IS_NULL(
 	 "error",

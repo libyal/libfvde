@@ -107,9 +107,9 @@ struct libfvde_internal_volume
 	 */
 	libfvde_logical_volume_t *legacy_logical_volume;
 
-        /* The volume master key for backwards compatibility
+	/* The volume master key for backwards compatibility
 	 */
-        uint8_t legacy_volume_master_key[ 16 ];
+	uint8_t legacy_volume_master_key[ 16 ];
 
 	/* Value to indicate the volume master key is set for backwards compatibility
 	 */
@@ -119,7 +119,7 @@ struct libfvde_internal_volume
 	 */
 	uint8_t *legacy_user_password;
 
-        /* User password size for backwards compatibility
+	/* User password size for backwards compatibility
 	 */
 	size_t legacy_user_password_size;
 
@@ -127,7 +127,7 @@ struct libfvde_internal_volume
 	 */
 	uint8_t *legacy_recovery_password;
 
-        /* Recovery password size for backwards compatibility
+	/* Recovery password size for backwards compatibility
 	 */
 	size_t legacy_recovery_password_size;
 

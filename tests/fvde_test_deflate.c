@@ -691,6 +691,46 @@ uint8_t fvde_test_deflate_uncompressed_data[ 7640 ] = {
 
 #if defined( __GNUC__ ) && !defined( LIBFVDE_DLL_IMPORT )
 
+/* Raw DEFLATE uncompressed block containing "Hello" (5 bytes)
+ */
+uint8_t fvde_test_deflate_uncompressed_block[ 10 ] = {
+	0x01, 0x05, 0x00, 0xfa, 0xff, 0x48, 0x65, 0x6c, 0x6c, 0x6f };
+
+/* Raw DEFLATE uncompressed block with invalid length complement
+ */
+uint8_t fvde_test_deflate_invalid_uncompressed_block[ 10 ] = {
+	0x01, 0x05, 0x00, 0x00, 0x00, 0x48, 0x65, 0x6c, 0x6c, 0x6f };
+
+/* Raw DEFLATE fixed Huffman block containing "Hello" (5 bytes)
+ */
+uint8_t fvde_test_deflate_fixed_huffman_block[ 7 ] = {
+	0xf3, 0x48, 0xcd, 0xc9, 0xc9, 0x07, 0x00 };
+
+/* Raw DEFLATE block with invalid block type (3)
+ */
+uint8_t fvde_test_deflate_invalid_block_type[ 2 ] = {
+	0x07, 0x00 };
+
+/* Zlib stream with uncompressed block containing "Hello" (5 bytes)
+ */
+uint8_t fvde_test_deflate_zlib_uncompressed_block[ 16 ] = {
+	0x78, 0x01, 0x01, 0x05, 0x00, 0xfa, 0xff, 0x48, 0x65, 0x6c, 0x6c, 0x6f, 0x05, 0x8c, 0x01, 0xf5 };
+
+/* Zlib stream with fixed Huffman block containing "Hello" (5 bytes)
+ */
+uint8_t fvde_test_deflate_zlib_fixed_huffman_block[ 13 ] = {
+	0x78, 0x9c, 0xf3, 0x48, 0xcd, 0xc9, 0xc9, 0x07, 0x00, 0x05, 0x8c, 0x01, 0xf5 };
+
+/* Zlib stream with bad Adler-32 checksum
+ */
+uint8_t fvde_test_deflate_zlib_bad_checksum[ 13 ] = {
+	0x78, 0x9c, 0xf3, 0x48, 0xcd, 0xc9, 0xc9, 0x07, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+/* Zlib stream with invalid header
+ */
+uint8_t fvde_test_deflate_zlib_invalid_header[ 8 ] = {
+	0x00, 0x00, 0x01, 0x00, 0x00, 0xff, 0xff, 0x00 };
+
 /* Tests the libfvde_deflate_build_dynamic_huffman_trees function
  * Returns 1 if successful or 0 if not
  */
@@ -2467,8 +2507,172 @@ int fvde_test_deflate_decompress(
 	 "error",
 	 error );
 
-/* TODO: test uncompressed data too small
- */
+	/* Test uncompressed block (type 0)
+	 */
+	uncompressed_data_size = 8192;
+
+	result = libfvde_deflate_decompress(
+	          fvde_test_deflate_uncompressed_block,
+	          10,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 5 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test fixed Huffman block (type 1)
+	 */
+	uncompressed_data_size = 8192;
+
+	result = libfvde_deflate_decompress(
+	          fvde_test_deflate_fixed_huffman_block,
+	          7,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 5 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test uncompressed data too small
+	 */
+	uncompressed_data_size = 2;
+
+	result = libfvde_deflate_decompress(
+	          fvde_test_deflate_uncompressed_block,
+	          10,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test invalid uncompressed block length complement
+	 */
+	uncompressed_data_size = 8192;
+
+	result = libfvde_deflate_decompress(
+	          fvde_test_deflate_invalid_uncompressed_block,
+	          10,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test truncated uncompressed block
+	 */
+	uncompressed_data_size = 8192;
+
+	result = libfvde_deflate_decompress(
+	          fvde_test_deflate_uncompressed_block,
+	          7,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test invalid block type (3)
+	 */
+	uncompressed_data_size = 8192;
+
+	result = libfvde_deflate_decompress(
+	          fvde_test_deflate_invalid_block_type,
+	          2,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test uncompressed data size exceeds maximum
+	 */
+	uncompressed_data_size = (size_t) SSIZE_MAX + 1;
+
+	result = libfvde_deflate_decompress(
+	          fvde_test_deflate_uncompressed_block,
+	          10,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = 7640;
 
 	/* Test error cases
 	 */
@@ -2594,8 +2798,172 @@ int fvde_test_deflate_decompress_zlib(
 	 "error",
 	 error );
 
-/* TODO: test uncompressed data too small
- */
+	/* Test zlib uncompressed block (type 0)
+	 */
+	uncompressed_data_size = 8192;
+
+	result = libfvde_deflate_decompress_zlib(
+	          fvde_test_deflate_zlib_uncompressed_block,
+	          16,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 5 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test zlib fixed Huffman block (type 1)
+	 */
+	uncompressed_data_size = 8192;
+
+	result = libfvde_deflate_decompress_zlib(
+	          fvde_test_deflate_zlib_fixed_huffman_block,
+	          13,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 5 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test zlib bad checksum
+	 */
+	uncompressed_data_size = 8192;
+
+	result = libfvde_deflate_decompress_zlib(
+	          fvde_test_deflate_zlib_bad_checksum,
+	          13,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test zlib invalid header
+	 */
+	uncompressed_data_size = 8192;
+
+	result = libfvde_deflate_decompress_zlib(
+	          fvde_test_deflate_zlib_invalid_header,
+	          8,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test zlib truncated data
+	 */
+	uncompressed_data_size = 8192;
+
+	result = libfvde_deflate_decompress_zlib(
+	          fvde_test_deflate_zlib_fixed_huffman_block,
+	          5,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test zlib uncompressed data too small
+	 */
+	uncompressed_data_size = 2;
+
+	result = libfvde_deflate_decompress_zlib(
+	          fvde_test_deflate_zlib_fixed_huffman_block,
+	          13,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test zlib uncompressed data size exceeds maximum
+	 */
+	uncompressed_data_size = (size_t) SSIZE_MAX + 1;
+
+	result = libfvde_deflate_decompress_zlib(
+	          fvde_test_deflate_zlib_fixed_huffman_block,
+	          13,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = 7640;
 
 	/* Test error cases
 	 */

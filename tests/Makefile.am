@@ -66,8 +66,16 @@ check_PROGRAMS = \
 	fvde_test_sector_data \
 	fvde_test_segment_descriptor \
 	fvde_test_support \
+	fvde_test_tools_byte_size_string \
+	fvde_test_tools_getopt \
+	fvde_test_tools_info_handle \
+	fvde_test_tools_input \
+	fvde_test_tools_mount_file_entry \
+	fvde_test_tools_mount_file_system \
+	fvde_test_tools_mount_handle \
 	fvde_test_tools_output \
 	fvde_test_tools_signal \
+	fvde_test_tools_wipekey_handle \
 	fvde_test_volume \
 	fvde_test_volume_data_handle \
 	fvde_test_volume_group \
@@ -279,6 +287,7 @@ fvde_test_metadata_block_LDADD = \
 	@LIBCERROR_LIBADD@
 
 fvde_test_notify_SOURCES = \
+	fvde_test_function_hooks.c fvde_test_function_hooks.h \
 	fvde_test_libcerror.h \
 	fvde_test_libfvde.h \
 	fvde_test_macros.h \
@@ -380,6 +389,128 @@ fvde_test_support_LDADD = \
 	../libfvde/libfvde.la \
 	@LIBCERROR_LIBADD@
 
+fvde_test_tools_byte_size_string_SOURCES = \
+	../fvdetools/byte_size_string.c ../fvdetools/byte_size_string.h \
+	fvde_test_libcerror.h \
+	fvde_test_macros.h \
+	fvde_test_tools_byte_size_string.c \
+	fvde_test_unused.h
+
+fvde_test_tools_byte_size_string_LDADD = \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCERROR_LIBADD@
+
+fvde_test_tools_getopt_SOURCES = \
+	../fvdetools/fvdetools_getopt.c ../fvdetools/fvdetools_getopt.h \
+	fvde_test_libcerror.h \
+	fvde_test_macros.h \
+	fvde_test_tools_getopt.c \
+	fvde_test_unused.h
+
+fvde_test_tools_getopt_LDADD = \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCERROR_LIBADD@
+
+fvde_test_tools_info_handle_SOURCES = \
+	../fvdetools/byte_size_string.c ../fvdetools/byte_size_string.h \
+	../fvdetools/fvdetools_input.c ../fvdetools/fvdetools_input.h \
+	../fvdetools/info_handle.c ../fvdetools/info_handle.h \
+	fvde_test_getopt.c fvde_test_getopt.h \
+	fvde_test_libcerror.h \
+	fvde_test_libfvde.h \
+	fvde_test_macros.h \
+	fvde_test_memory.c fvde_test_memory.h \
+	fvde_test_tools_info_handle.c \
+	fvde_test_unused.h
+
+fvde_test_tools_info_handle_LDADD = \
+	@LIBFGUID_LIBADD@ \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libfvde/libfvde.la \
+	@LIBCERROR_LIBADD@
+
+fvde_test_tools_input_SOURCES = \
+	../fvdetools/fvdetools_input.c ../fvdetools/fvdetools_input.h \
+	fvde_test_libcerror.h \
+	fvde_test_macros.h \
+	fvde_test_tools_input.c \
+	fvde_test_unused.h
+
+fvde_test_tools_input_LDADD = \
+	@LIBCERROR_LIBADD@
+
+fvde_test_tools_mount_file_entry_SOURCES = \
+	../fvdetools/fvdetools_input.c ../fvdetools/fvdetools_input.h \
+	../fvdetools/mount_file_entry.c ../fvdetools/mount_file_entry.h \
+	../fvdetools/mount_file_system.c ../fvdetools/mount_file_system.h \
+	../fvdetools/mount_handle.c ../fvdetools/mount_handle.h \
+	fvde_test_getopt.c fvde_test_getopt.h \
+	fvde_test_libcerror.h \
+	fvde_test_libfvde.h \
+	fvde_test_macros.h \
+	fvde_test_memory.c fvde_test_memory.h \
+	fvde_test_tools_mount_file_entry.c \
+	fvde_test_unused.h
+
+fvde_test_tools_mount_file_entry_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libfvde/libfvde.la \
+	@LIBCERROR_LIBADD@
+
+fvde_test_tools_mount_file_system_SOURCES = \
+	../fvdetools/mount_file_system.c ../fvdetools/mount_file_system.h \
+	fvde_test_libcerror.h \
+	fvde_test_libfvde.h \
+	fvde_test_macros.h \
+	fvde_test_memory.c fvde_test_memory.h \
+	fvde_test_tools_mount_file_system.c \
+	fvde_test_unused.h
+
+fvde_test_tools_mount_file_system_LDADD = \
+	@LIBCDATA_LIBADD@ \
+	../libfvde/libfvde.la \
+	@LIBCERROR_LIBADD@
+
+fvde_test_tools_mount_handle_SOURCES = \
+	../fvdetools/fvdetools_input.c ../fvdetools/fvdetools_input.h \
+	../fvdetools/mount_file_entry.c ../fvdetools/mount_file_entry.h \
+	../fvdetools/mount_file_system.c ../fvdetools/mount_file_system.h \
+	../fvdetools/mount_handle.c ../fvdetools/mount_handle.h \
+	fvde_test_getopt.c fvde_test_getopt.h \
+	fvde_test_libcerror.h \
+	fvde_test_libfvde.h \
+	fvde_test_macros.h \
+	fvde_test_memory.c fvde_test_memory.h \
+	fvde_test_tools_mount_handle.c \
+	fvde_test_unused.h
+
+fvde_test_tools_mount_handle_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libfvde/libfvde.la \
+	@LIBCERROR_LIBADD@
+
 fvde_test_tools_output_SOURCES = \
 	../fvdetools/fvdetools_output.c ../fvdetools/fvdetools_output.h \
 	fvde_test_libcerror.h \
@@ -394,12 +525,36 @@ fvde_test_tools_output_LDADD = \
 
 fvde_test_tools_signal_SOURCES = \
 	../fvdetools/fvdetools_signal.c ../fvdetools/fvdetools_signal.h \
+	fvde_test_function_hooks.c fvde_test_function_hooks.h \
 	fvde_test_libcerror.h \
 	fvde_test_macros.h \
 	fvde_test_tools_signal.c \
 	fvde_test_unused.h
 
 fvde_test_tools_signal_LDADD = \
+	../libfvde/libfvde.la \
+	@LIBCERROR_LIBADD@
+
+fvde_test_tools_wipekey_handle_SOURCES = \
+	../fvdetools/wipekey_handle.c ../fvdetools/wipekey_handle.h \
+	fvde_test_libcaes.h \
+	fvde_test_libcerror.h \
+	fvde_test_macros.h \
+	fvde_test_memory.c fvde_test_memory.h \
+	fvde_test_tools_wipekey_handle.c \
+	fvde_test_unused.h
+
+fvde_test_tools_wipekey_handle_LDADD = \
+	@LIBCAES_LIBADD@ \
+	@LIBCRYPTO_LIBADD@ \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libfvde/libfvde.la \
 	@LIBCERROR_LIBADD@
 
@@ -506,6 +661,7 @@ atconfig: $(top_builddir)/config.status
 check-build: $(check_PROGRAMS)
 
 check-local: $(check_AUTOTESTS)
+	@find $(top_builddir) -type f -name '*.gcda' -exec rm -f {} +
 	@fail=0; \
 	for test_suite in $(check_AUTOTESTS); do \
 		$(AM_TESTS_ENVIRONMENT) $(SHELL) "./$$test_suite" $(TESTSUITEFLAGS) || fail=1; \
@@ -573,6 +729,8 @@ CLEANFILES = \
 	$(check_AUTOTESTS) \
 	*.exe \
 	*.tmp \
+	fvde_test_tools_*.log \
+	fvde_test_tools_*.plist \
 	notify_stream.log \
 	test_inputs_*.at
 

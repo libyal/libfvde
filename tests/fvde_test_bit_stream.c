@@ -607,7 +607,7 @@ int fvde_test_bit_stream_get_value(
 	 &error );
 
 	bit_stream->byte_stream_offset = 16;
-        bit_stream->bit_buffer_size    = 0;
+	bit_stream->bit_buffer_size    = 0;
 
 	result = libfvde_bit_stream_get_value(
 	          bit_stream,

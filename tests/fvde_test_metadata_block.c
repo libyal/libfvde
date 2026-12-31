@@ -282,14 +282,19 @@ int fvde_test_metadata_block_check_for_empty_block(
 	uint8_t block_data[ 64 ];
 
 	libcerror_error_t *error = NULL;
+	void *memset_result      = NULL;
 	int result               = 0;
 
 	/* Test regular cases
 	 */
-	memory_set(
-	 block_data,
-	 0,
-	 64 );
+	memset_result = memory_set(
+	                 block_data,
+	                 0,
+	                64 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	result = libfvde_metadata_block_check_for_empty_block(
 	          block_data,
@@ -472,6 +477,8 @@ int fvde_test_metadata_block_read_data(
 
 	libcerror_error_t *error                 = NULL;
 	libfvde_metadata_block_t *metadata_block = NULL;
+	void *memcpy_result                      = NULL;
+	void *memset_result                      = NULL;
 	uint32_t checksum                        = 0;
 	int result                               = 0;
 
@@ -496,10 +503,14 @@ int fvde_test_metadata_block_read_data(
 
 	/* Build a valid 8192-byte metadata block
 	 */
-	memory_set(
-	 block_data,
-	 0,
-	 8192 );
+	memset_result = memory_set(
+	                 block_data,
+	                 0,
+	                8192 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	byte_stream_copy_from_uint32_little_endian(
 	 &( block_data[ 4 ] ),
@@ -566,10 +577,14 @@ int fvde_test_metadata_block_read_data(
 
 	/* Test LVFwiped block
 	 */
-	memory_copy(
-	 block_data,
-	 "LVFwiped",
-	 8 );
+	memcpy_result = memory_copy(
+	                 block_data,
+	                 "LVFwiped",
+	                8 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	result = libfvde_metadata_block_read_data(
 	          metadata_block,

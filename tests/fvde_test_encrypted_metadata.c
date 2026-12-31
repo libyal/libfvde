@@ -4221,20 +4221,30 @@ int fvde_test_encrypted_metadata_pack_block(
 	uint8_t tweak_value[ 16 ];
 
 	libcerror_error_t *error = NULL;
+	void *memcpy_result      = NULL;
+	void *memset_result      = NULL;
 	uint32_t checksum        = 0;
 	int result               = 0;
 
-	memory_set(
-	 plain_block,
-	 0,
-	 8192 );
+	memset_result            = memory_set(
+	                 plain_block,
+	                 0,
+	                8192 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	if( is_lvf_wiped != 0 )
 	{
-		memory_copy(
-		 plain_block,
-		 "LVFwiped",
-		 8 );
+		memcpy_result = memory_copy(
+		                 plain_block,
+		                 "LVFwiped",
+		                8 );
+
+		FVDE_TEST_ASSERT_IS_NOT_NULL(
+		 "memcpy_result",
+		 memcpy_result );
 
 		byte_stream_copy_from_uint32_little_endian(
 		 &( plain_block[ 48 ] ),
@@ -4269,10 +4279,14 @@ int fvde_test_encrypted_metadata_pack_block(
 		if( ( payload_data != NULL )
 		 && ( payload_data_size > 0 ) )
 		{
-			memory_copy(
-			 &( plain_block[ 64 ] ),
-			 payload_data,
-			 payload_data_size );
+			memcpy_result = memory_copy(
+			                 &( plain_block[ 64 ] ),
+			                 payload_data,
+			                payload_data_size );
+
+			FVDE_TEST_ASSERT_IS_NOT_NULL(
+			 "memcpy_result",
+			 memcpy_result );
 		}
 		result = libfvde_checksum_calculate_weak_crc32(
 		          &checksum,
@@ -4290,10 +4304,14 @@ int fvde_test_encrypted_metadata_pack_block(
 		 plain_block,
 		 checksum );
 	}
-	memory_set(
-	 tweak_value,
-	 0,
-	 16 );
+	memset_result = memory_set(
+	                 tweak_value,
+	                 0,
+	                16 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	byte_stream_copy_from_uint64_little_endian(
 	 tweak_value,
@@ -4341,6 +4359,8 @@ int fvde_test_encrypted_metadata_read_type_0x0024(
 
 	libcerror_error_t *error                         = NULL;
 	libfvde_encrypted_metadata_t *encrypted_metadata = NULL;
+	void *memcpy_result                              = NULL;
+	void *memset_result                              = NULL;
 	int result                                       = 0;
 
 	/* Initialize test
@@ -4356,10 +4376,14 @@ int fvde_test_encrypted_metadata_read_type_0x0024(
 
 	/* Test with compressed_data == NULL (no-op returns 1)
 	 */
-	memory_set(
-	 block_data,
-	 0,
-	 64 );
+	memset_result = memory_set(
+	                 block_data,
+	                 0,
+	                64 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	result = libfvde_encrypted_metadata_read_type_0x0024(
 	          encrypted_metadata,
@@ -4395,10 +4419,14 @@ int fvde_test_encrypted_metadata_read_type_0x0024(
 	 &( block_data[ 8 ] ),
 	 18 );
 
-	memory_copy(
-	 &( block_data[ 16 ] ),
-	 zlib_dict_data,
-	 18 );
+	memcpy_result = memory_copy(
+	                 &( block_data[ 16 ] ),
+	                 zlib_dict_data,
+	                18 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	result = libfvde_encrypted_metadata_read_type_0x0024(
 	          encrypted_metadata,
@@ -4438,10 +4466,14 @@ int fvde_test_encrypted_metadata_read_type_0x0024(
 	 &( block_data[ 8 ] ),
 	 15 );
 
-	memory_copy(
-	 &( block_data[ 16 ] ),
-	 zlib_notdict_data,
-	 15 );
+	memcpy_result = memory_copy(
+	                 &( block_data[ 16 ] ),
+	                 zlib_notdict_data,
+	                15 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	result = libfvde_encrypted_metadata_read_type_0x0024(
 	          encrypted_metadata,
@@ -4603,6 +4635,7 @@ int fvde_test_encrypted_metadata_read_type_0x0304(
 
 	libcerror_error_t *error                         = NULL;
 	libfvde_encrypted_metadata_t *encrypted_metadata = NULL;
+	void *memset_result                              = NULL;
 	int result                                       = 0;
 
 	/* Initialize test
@@ -4616,10 +4649,14 @@ int fvde_test_encrypted_metadata_read_type_0x0304(
 	 result,
 	 1 );
 
-	memory_set(
-	 block_data,
-	 0,
-	 96 );
+	memset_result = memory_set(
+	                 block_data,
+	                 0,
+	                96 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	/* 2 entries of 40 bytes each
 	 */
@@ -4789,6 +4826,7 @@ int fvde_test_encrypted_metadata_read_type_0x0404(
 	libcerror_error_t *error                         = NULL;
 	libfvde_encrypted_metadata_t *encrypted_metadata = NULL;
 	libfvde_io_handle_t *io_handle                   = NULL;
+	void *memset_result                              = NULL;
 	int result                                       = 0;
 
 	/* Initialize test
@@ -4811,10 +4849,14 @@ int fvde_test_encrypted_metadata_read_type_0x0404(
 	 result,
 	 1 );
 
-	memory_set(
-	 block_data,
-	 0,
-	 64 );
+	memset_result = memory_set(
+	                 block_data,
+	                 0,
+	                64 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	byte_stream_copy_from_uint32_little_endian(
 	 &( block_data[ 0 ] ),
@@ -4972,6 +5014,7 @@ int fvde_test_encrypted_metadata_read_type_0x0605(
 
 	libcerror_error_t *error                         = NULL;
 	libfvde_encrypted_metadata_t *encrypted_metadata = NULL;
+	void *memset_result                              = NULL;
 	int result                                       = 0;
 
 	/* Initialize test
@@ -4985,10 +5028,14 @@ int fvde_test_encrypted_metadata_read_type_0x0605(
 	 result,
 	 1 );
 
-	memory_set(
-	 block_data,
-	 0,
-	 64 );
+	memset_result = memory_set(
+	                 block_data,
+	                 0,
+	                64 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	/* Test regular case
 	 */
@@ -5095,6 +5142,7 @@ int fvde_test_encrypted_metadata_read_from_file_io_handle(
 	libfvde_encrypted_metadata_t *encrypted_metadata = NULL;
 	libfvde_io_handle_t *io_handle                   = NULL;
 	uint8_t *encrypted_buffer                        = NULL;
+	void *memset_result                              = NULL;
 	size_t encrypted_buffer_size                     = 27 * 8192;
 	int result                                       = 0;
 
@@ -5150,15 +5198,23 @@ int fvde_test_encrypted_metadata_read_from_file_io_handle(
 	 "encrypted_buffer",
 	 encrypted_buffer );
 
-	memory_set(
-	 encrypted_buffer,
-	 0,
-	 encrypted_buffer_size );
+	memset_result = memory_set(
+	                 encrypted_buffer,
+	                 0,
+	                encrypted_buffer_size );
 
-	memory_set(
-	 zero_payload,
-	 0,
-	 64 );
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	memset_result = memory_set(
+	                 zero_payload,
+	                 0,
+	                64 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	/* Pack encrypted metadata blocks covering every supported block type,
 	 * an unknown block type, an LVFwiped block, and a trailing empty block
@@ -5603,7 +5659,7 @@ int fvde_test_encrypted_metadata_get_volume_master_key(
 	uint8_t expected_vmk[ 16 ] = {
 		0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37,
 		0x38, 0x39, 0x3a, 0x3b, 0x3c, 0x3d, 0x3e, 0x3f };
-	const char *plist_xml =
+	const char *plist_xml                                        =
 		"<dict>"
 		"<key>CryptoUsers</key><array><dict>"
 		"<key>PassphraseWrappedKEKStruct</key><data>"
@@ -5630,6 +5686,7 @@ int fvde_test_encrypted_metadata_get_volume_master_key(
 	libfvde_encrypted_metadata_t *encrypted_metadata             = NULL;
 	libfvde_encryption_context_plist_t *encryption_context_plist = NULL;
 	libfvde_keyring_t *keyring                                   = NULL;
+	void *memset_result                                          = NULL;
 	size_t plist_xml_size                                        = 0;
 	int result                                                   = 0;
 
@@ -5709,10 +5766,14 @@ int fvde_test_encrypted_metadata_get_volume_master_key(
 
 	/* Test with recovery password
 	 */
-	memory_set(
-	 keyring->volume_master_key,
-	 0,
-	 16 );
+	memset_result = memory_set(
+	                 keyring->volume_master_key,
+	                 0,
+	                16 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	result = libfvde_encrypted_metadata_get_volume_master_key(
 	          encrypted_metadata,

@@ -36,13 +36,13 @@ typedef struct libfvde_keyring libfvde_keyring_t;
 
 struct libfvde_keyring
 {
-        /* The volume master key
+	/* The volume master key
 	 */
-        uint8_t volume_master_key[ 16 ];
+	uint8_t volume_master_key[ 16 ];
 
-        /* The volume tweak key
+	/* The volume tweak key
 	 */
-        uint8_t volume_tweak_key[ 32 ];
+	uint8_t volume_tweak_key[ 32 ];
 };
 
 int libfvde_keyring_initialize(

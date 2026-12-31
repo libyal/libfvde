@@ -384,6 +384,7 @@ int fvde_test_physical_volume_get_properties(
 	libfvde_physical_volume_t *physical_volume                       = NULL;
 	libfvde_physical_volume_descriptor_t *physical_volume_descriptor = NULL;
 	libfvde_volume_header_t *volume_header                           = NULL;
+	void *memcpy_result                                              = NULL;
 	size64_t size                                                    = 0;
 	uint32_t encryption_method                                       = 0;
 	int result                                                       = 0;
@@ -427,10 +428,14 @@ int fvde_test_physical_volume_get_properties(
 	 "error",
 	 error );
 
-	memory_copy(
-	 physical_volume_descriptor->identifier,
-	 expected_uuid_data,
-	 16 );
+	memcpy_result = memory_copy(
+	                 physical_volume_descriptor->identifier,
+	                 expected_uuid_data,
+	                16 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	result = libfvde_physical_volume_initialize(
 	          &physical_volume,

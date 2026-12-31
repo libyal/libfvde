@@ -484,6 +484,7 @@ int fvde_test_volume_group_get_identifier(
 	libfvde_io_handle_t *io_handle         = NULL;
 	libfvde_volume_group_t *volume_group   = NULL;
 	libfvde_volume_header_t *volume_header = NULL;
+	void *memcpy_result                    = NULL;
 	int result                             = 0;
 
 	/* Initialize test
@@ -506,10 +507,14 @@ int fvde_test_volume_group_get_identifier(
 	 result,
 	 1 );
 
-	memory_copy(
-	 volume_header->volume_group_identifier,
-	 expected_uuid,
-	 16 );
+	memcpy_result = memory_copy(
+	                 volume_header->volume_group_identifier,
+	                 expected_uuid,
+	                16 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	result = libfvde_volume_group_initialize(
 	          &volume_group,
@@ -1390,6 +1395,7 @@ int fvde_test_volume_group_get_logical_volumes(
 	libfvde_segment_descriptor_t *segment_descriptor               = NULL;
 	libfvde_volume_group_t *volume_group                           = NULL;
 	libfvde_volume_header_t *volume_header                         = NULL;
+	void *memset_result                                            = NULL;
 	int entry_index                                                = 0;
 	int number_of_logical_volumes                                  = 0;
 	int result                                                     = 0;
@@ -1479,10 +1485,14 @@ int fvde_test_volume_group_get_logical_volumes(
 
 	/* Prepare synthetic unencrypted HFS+ volume data in a BFIO pool
 	 */
-	memory_set(
-	 volume_data,
-	 0,
-	 4096 );
+	memset_result = memory_set(
+	                 volume_data,
+	                 0,
+	                4096 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	volume_data[ 1024 ] = (uint8_t) 'H';
 	volume_data[ 1025 ] = (uint8_t) '+';

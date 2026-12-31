@@ -100,7 +100,12 @@ int pyfvde_file_object_io_handle_initialize(
 		 "%s: unable to clear file object IO handle.",
 		 function );
 
-		goto on_error;
+		PyMem_Free(
+		 *file_object_io_handle );
+
+		*file_object_io_handle = NULL;
+
+		return( -1 );
 	}
 	( *file_object_io_handle )->file_object = file_object;
 

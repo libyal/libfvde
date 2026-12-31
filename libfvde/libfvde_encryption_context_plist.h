@@ -40,27 +40,27 @@ typedef struct libfvde_internal_encryption_context_plist libfvde_internal_encryp
 
 struct libfvde_internal_encryption_context_plist
 {
-        /* The encrypted plist file data
+	/* The encrypted plist file data
 	 */
-        uint8_t *data_encrypted;
+	uint8_t *data_encrypted;
 
-        /* The decrypted plist file data
+	/* The decrypted plist file data
 	 */
-        uint8_t *data_decrypted;
+	uint8_t *data_decrypted;
 
-        /* The size of the plist file data
+	/* The size of the plist file data
 	 */
-        size64_t data_size;
+	size64_t data_size;
 
-        /* The property list
+	/* The property list
 	 */
 	libfplist_property_list_t *property_list;
 
-        /* The XML plist conversion info property
+	/* The XML plist conversion info property
 	 */
 	libfplist_property_t *conversion_info_property;
 
-        /* The XML plist crypto users property
+	/* The XML plist crypto users property
 	 */
 	libfplist_property_t *crypto_users_property;
 
@@ -68,7 +68,7 @@ struct libfvde_internal_encryption_context_plist
 	 */
 	int number_of_crypto_users_entries;
 
-        /* The XML plist wrapped volume keys property
+	/* The XML plist wrapped volume keys property
 	 */
 	libfplist_property_t *wrapped_volume_keys_property;
 };

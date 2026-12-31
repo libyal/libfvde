@@ -272,7 +272,7 @@ int mount_file_entry_get_parent_file_entry(
 		     parent_file_entry,
 		     file_entry->file_system,
 		     -1,
-		     "",
+		     _SYSTEM_STRING( "" ),
 		     error ) != 1 )
 		{
 			libcerror_error_set(

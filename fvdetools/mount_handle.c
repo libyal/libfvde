@@ -477,7 +477,7 @@ int mount_handle_set_key(
 	}
 	if( libuna_base16_stream_copy_to_byte_stream(
 	     (uint8_t *) string,
-	     string_length,
+	     string_length * sizeof( system_character_t ),
 	     mount_handle->key_data,
 	     16,
 	     base16_variant,

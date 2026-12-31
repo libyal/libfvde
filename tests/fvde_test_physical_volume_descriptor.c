@@ -284,6 +284,7 @@ int fvde_test_physical_volume_descriptor_get_identifier(
 
 	libcerror_error_t *error                                         = NULL;
 	libfvde_physical_volume_descriptor_t *physical_volume_descriptor = NULL;
+	void *memcpy_result                                              = NULL;
 	int result                                                       = 0;
 
 #if defined( HAVE_FVDE_TEST_MEMORY )
@@ -310,10 +311,14 @@ int fvde_test_physical_volume_descriptor_get_identifier(
 	 "error",
 	 error );
 
-	memory_copy(
-	 physical_volume_descriptor->identifier,
-	 expected_uuid_data,
-	 16 );
+	memcpy_result = memory_copy(
+	                 physical_volume_descriptor->identifier,
+	                 expected_uuid_data,
+	                16 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	/* Test regular cases
 	 */

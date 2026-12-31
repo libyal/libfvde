@@ -113,21 +113,21 @@ int libfvde_checksum_calculate_weak_crc32(
 
 		return( -1 );
 	}
-        if( libfvde_checksum_crc32_table_computed == 0 )
+	if( libfvde_checksum_crc32_table_computed == 0 )
 	{
 		libfvde_checksum_initialize_crc32_table(
 		 0x82f63b78UL );
 	}
 	*checksum = initial_value;
 
-        for( buffer_offset = 0;
+	for( buffer_offset = 0;
 	     buffer_offset < size;
 	     buffer_offset++ )
 	{
 		table_index = ( *checksum ^ buffer[ buffer_offset ] ) & 0x000000ffUL;
 
 		*checksum = libfvde_checksum_crc32_table[ table_index ] ^ ( *checksum >> 8 );
-        }
+	}
 	return( 1 );
 }
 

@@ -164,6 +164,75 @@ m4_define([RUN_TEST_FVDETOOL_AND_COMPARE_FILES],
     AT_CLEANUP])
   ])
 
+dnl Runs a fvdetool with the given options and checks only the exit status
+dnl Arguments:
+dnl   tool_name
+dnl   options
+dnl   expected exit status
+dnl   test_inputs
+m4_define([RUN_TEST_FVDETOOL_ONLY_STATUS],
+  [m4_foreach_w(
+    [test_input],
+    [$4],
+    [m4_define([test_file], [_strip(get_test_input_value([test_input], 3))])
+
+    m4_define([sanitized_test_file],
+      [m4_translit([test_file], [[],[],[]"'`\], [______])])
+
+    m4_ifblank(
+      $2,
+      [m4_define(
+        [test_description],
+        [$1 with input: 'sanitized_test_file' and exit status: $3])],
+      [m4_define(
+        [test_description],
+        [$1 with options: $2 and input: 'sanitized_test_file' and exit status: $3])])
+
+    AT_SETUP(test_description)
+
+    AT_SKIP_IF(
+      [test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+    TEST_FILE=`ath_fn_resolve_test_file "$abs_srcdir/input/test_file"`
+
+    AT_CHECK(
+      [ath_fn_run_fvdetools_binary $1 $2 "${TEST_FILE}"],
+      [$3],
+      [ignore],
+      [ignore])
+
+    AT_CLEANUP])
+  ])
+
+dnl Runs a fvdetool without an input file and checks only the exit status
+dnl Arguments:
+dnl   tool_name
+dnl   options
+dnl   expected exit status
+m4_define([RUN_TEST_FVDETOOL_NO_INPUT_ONLY_STATUS],
+  [m4_ifblank(
+    $2,
+    [m4_define(
+      [test_description],
+      [$1 without arguments and exit status: $3])],
+    [m4_define(
+      [test_description],
+      [$1 with options: $2 and exit status: $3])])
+
+  AT_SETUP(test_description)
+
+  AT_SKIP_IF(
+    [test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+  AT_CHECK(
+    [ath_fn_run_fvdetools_binary $1 $2],
+    [$3],
+    [ignore],
+    [ignore])
+
+  AT_CLEANUP
+  ])
+
 dnl Runs a fvdetool and compares stdout against a reference
 dnl Arguments:
 dnl   tool_name
@@ -240,10 +309,151 @@ SETUP_HELPER_FUNCTIONS
 
 RUN_TEST_BINARIES(
   [SKIP_TOOLS_TESTS],
-  [tools_output tools_signal])
+  [tools_byte_size_string tools_getopt tools_info_handle tools_input tools_mount_file_entry tools_mount_file_system tools_mount_handle tools_output tools_signal tools_wipekey_handle])
+
+RUN_TEST_BINARIES_WITH_INPUT(
+  [SKIP_TOOLS_TESTS],
+  [tools_info_handle tools_mount_file_entry tools_mount_handle],
+  test_inputs_fvdeinfo)
 
 RUN_TEST_FVDETOOL_AND_COMPARE_STDOUT(
   [fvdeinfo],
   [fvdeinfo],
   [-u],
   test_inputs_fvdeinfo)
+
+RUN_TEST_FVDETOOL_NO_INPUT_ONLY_STATUS(
+  [fvdeinfo],
+  [-h],
+  [0])
+
+RUN_TEST_FVDETOOL_NO_INPUT_ONLY_STATUS(
+  [fvdeinfo],
+  [-V],
+  [0])
+
+RUN_TEST_FVDETOOL_NO_INPUT_ONLY_STATUS(
+  [fvdeinfo],
+  [-Z],
+  [1])
+
+RUN_TEST_FVDETOOL_NO_INPUT_ONLY_STATUS(
+  [fvdeinfo],
+  [],
+  [1])
+
+RUN_TEST_FVDETOOL_ONLY_STATUS(
+  [fvdeinfo],
+  [-v -u],
+  [0],
+  test_inputs_fvdeinfo)
+
+RUN_TEST_FVDETOOL_ONLY_STATUS(
+  [fvdeinfo],
+  [-o 0 -u],
+  [0],
+  test_inputs_fvdeinfo)
+
+RUN_TEST_FVDETOOL_ONLY_STATUS(
+  [fvdeinfo],
+  [-o invalid -u],
+  [1],
+  test_inputs_fvdeinfo)
+
+RUN_TEST_FVDETOOL_ONLY_STATUS(
+  [fvdeinfo],
+  [-k 000102030405060708090a0b0c0d0e0f -p password -r AAAA-BBBB-CCCC-DDDD-EEEE-FFFF -u],
+  [0],
+  test_inputs_fvdeinfo)
+
+RUN_TEST_FVDETOOL_ONLY_STATUS(
+  [fvdeinfo],
+  [-k invalid -u],
+  [1],
+  test_inputs_fvdeinfo)
+
+RUN_TEST_FVDETOOL_ONLY_STATUS(
+  [fvdeinfo],
+  [-e nonexistent.plist -u],
+  [1],
+  test_inputs_fvdeinfo)
+
+RUN_TEST_FVDETOOL_NO_INPUT_ONLY_STATUS(
+  [fvdeinfo],
+  [-u nonexistent_source],
+  [1])
+
+RUN_TEST_FVDETOOL_NO_INPUT_ONLY_STATUS(
+  [fvdemount],
+  [-h],
+  [0])
+
+RUN_TEST_FVDETOOL_NO_INPUT_ONLY_STATUS(
+  [fvdemount],
+  [-V],
+  [0])
+
+RUN_TEST_FVDETOOL_NO_INPUT_ONLY_STATUS(
+  [fvdemount],
+  [-Z],
+  [1])
+
+RUN_TEST_FVDETOOL_NO_INPUT_ONLY_STATUS(
+  [fvdemount],
+  [],
+  [1])
+
+RUN_TEST_FVDETOOL_NO_INPUT_ONLY_STATUS(
+  [fvdemount],
+  [-k invalid nonexistent_source nonexistent_mountpoint],
+  [1])
+
+RUN_TEST_FVDETOOL_NO_INPUT_ONLY_STATUS(
+  [fvdemount],
+  [-o invalid nonexistent_source nonexistent_mountpoint],
+  [1])
+
+RUN_TEST_FVDETOOL_NO_INPUT_ONLY_STATUS(
+  [fvdemount],
+  [-e nonexistent.plist -k 000102030405060708090a0b0c0d0e0f -o 0 -p password -r AAAA-BBBB-CCCC-DDDD-EEEE-FFFF -u -v nonexistent_source nonexistent_mountpoint],
+  [1])
+
+RUN_TEST_FVDETOOL_NO_INPUT_ONLY_STATUS(
+  [fvdemount],
+  [-u nonexistent_source nonexistent_mountpoint],
+  [1])
+
+RUN_TEST_FVDETOOL_NO_INPUT_ONLY_STATUS(
+  [fvdewipekey],
+  [-h],
+  [0])
+
+RUN_TEST_FVDETOOL_NO_INPUT_ONLY_STATUS(
+  [fvdewipekey],
+  [-V],
+  [0])
+
+RUN_TEST_FVDETOOL_NO_INPUT_ONLY_STATUS(
+  [fvdewipekey],
+  [-Z],
+  [1])
+
+RUN_TEST_FVDETOOL_NO_INPUT_ONLY_STATUS(
+  [fvdewipekey],
+  [],
+  [1])
+
+RUN_TEST_FVDETOOL_NO_INPUT_ONLY_STATUS(
+  [fvdewipekey],
+  [nonexistent.plist],
+  [1])
+
+RUN_TEST_FVDETOOL_NO_INPUT_ONLY_STATUS(
+  [fvdewipekey],
+  [-v nonexistent.plist invalid_key],
+  [1])
+
+RUN_TEST_FVDETOOL_NO_INPUT_ONLY_STATUS(
+  [fvdewipekey],
+  [-v nonexistent.plist 000102030405060708090a0b0c0d0e0f],
+  [1])

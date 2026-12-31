@@ -290,7 +290,7 @@ int wipekey_handle_set_volume_key_data(
 	}
 	if( libuna_base16_stream_copy_to_byte_stream(
 	     (uint8_t *) string,
-	     string_length,
+	     string_length * sizeof( system_character_t ),
 	     wipekey_handle->volume_key_data,
 	     16,
 	     base16_variant,
@@ -435,7 +435,7 @@ int wipekey_handle_open_input(
 		 "%s: unable to decrypt encrypted root plist.",
 		 function );
 
-		 goto on_error;
+		goto on_error;
 	}
 	if( memory_set(
 	     wipekey_handle->volume_key_data,
@@ -538,7 +538,7 @@ int wipekey_handle_wipekey_fprint(
 
 		goto on_error;
 	}
-	if( data_size > (size64_t) SSIZE_MAX )
+	if( data_size > (size64_t) ( SSIZE_MAX - 1 ) )
 	{
 		libcerror_error_set(
 		 error,
@@ -556,7 +556,7 @@ int wipekey_handle_wipekey_fprint(
 	if( data_size > 0 )
 	{
 		data = (uint8_t *) memory_allocate(
-		                    sizeof( uint8_t ) * (size_t) data_size );
+		                    sizeof( uint8_t ) * (size_t) ( data_size + 1 ) );
 
 		if( data == NULL )
 		{
@@ -584,10 +584,12 @@ int wipekey_handle_wipekey_fprint(
 
 			goto on_error;
 		}
+		data[ data_size ] = 0;
+
 		fprintf(
 		 wipekey_handle->notify_stream,
 		 "%s",
-		 data );
+		 (char *) data );
 
 		memory_free(
 		 data );

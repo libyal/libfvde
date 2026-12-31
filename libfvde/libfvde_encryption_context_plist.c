@@ -1083,6 +1083,19 @@ int libfvde_encryption_context_plist_read_xml(
 
 				goto on_error;
 			}
+			if( libfplist_property_free(
+			     &root_property,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+				 "%s: unable to free root property.",
+				 function );
+
+				goto on_error;
+			}
 			if( libfplist_property_list_free(
 			     &( internal_plist->property_list ),
 			     error ) != 1 )
@@ -1091,7 +1104,7 @@ int libfvde_encryption_context_plist_read_xml(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 				 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
-				 "%s: unable to free properyt list.",
+				 "%s: unable to free property list.",
 				 function );
 
 				goto on_error;

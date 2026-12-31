@@ -286,6 +286,7 @@ int fvde_test_logical_volume_descriptor_get_identifier(
 
 	libcerror_error_t *error                                       = NULL;
 	libfvde_logical_volume_descriptor_t *logical_volume_descriptor = NULL;
+	void *memcpy_result                                            = NULL;
 	int result                                                     = 0;
 
 #if defined( HAVE_FVDE_TEST_MEMORY )
@@ -312,10 +313,14 @@ int fvde_test_logical_volume_descriptor_get_identifier(
 	 "error",
 	 error );
 
-	memory_copy(
-	 logical_volume_descriptor->identifier,
-	 expected_uuid_data,
-	 16 );
+	memcpy_result = memory_copy(
+	                 logical_volume_descriptor->identifier,
+	                 expected_uuid_data,
+	                16 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	/* Test regular cases
 	 */
@@ -504,6 +509,7 @@ int fvde_test_logical_volume_descriptor_get_family_identifier(
 
 	libcerror_error_t *error                                       = NULL;
 	libfvde_logical_volume_descriptor_t *logical_volume_descriptor = NULL;
+	void *memcpy_result                                            = NULL;
 	int result                                                     = 0;
 
 #if defined( HAVE_FVDE_TEST_MEMORY )
@@ -530,10 +536,14 @@ int fvde_test_logical_volume_descriptor_get_family_identifier(
 	 "error",
 	 error );
 
-	memory_copy(
-	 logical_volume_descriptor->family_identifier,
-	 expected_uuid_data,
-	 16 );
+	memcpy_result = memory_copy(
+	                 logical_volume_descriptor->family_identifier,
+	                 expected_uuid_data,
+	                16 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	/* Test regular cases
 	 */
@@ -720,6 +730,7 @@ int fvde_test_logical_volume_descriptor_get_utf8_name(
 
 	libcerror_error_t *error                                       = NULL;
 	libfvde_logical_volume_descriptor_t *logical_volume_descriptor = NULL;
+	void *memcpy_result                                            = NULL;
 	size_t utf8_string_size                                        = 0;
 	int result                                                     = 0;
 
@@ -782,10 +793,14 @@ int fvde_test_logical_volume_descriptor_get_utf8_name(
 	 "logical_volume_descriptor->name",
 	 logical_volume_descriptor->name );
 
-	memory_copy(
-	 logical_volume_descriptor->name,
-	 "Macintosh HD",
-	 13 );
+	memcpy_result = memory_copy(
+	                 logical_volume_descriptor->name,
+	                 "Macintosh HD",
+	                13 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	logical_volume_descriptor->name_size = 13;
 
@@ -957,6 +972,7 @@ int fvde_test_logical_volume_descriptor_get_utf16_name(
 
 	libcerror_error_t *error                                       = NULL;
 	libfvde_logical_volume_descriptor_t *logical_volume_descriptor = NULL;
+	void *memcpy_result                                            = NULL;
 	size_t utf16_string_size                                       = 0;
 	int result                                                     = 0;
 
@@ -1019,10 +1035,14 @@ int fvde_test_logical_volume_descriptor_get_utf16_name(
 	 "logical_volume_descriptor->name",
 	 logical_volume_descriptor->name );
 
-	memory_copy(
-	 logical_volume_descriptor->name,
-	 "Macintosh HD",
-	 13 );
+	memcpy_result = memory_copy(
+	                 logical_volume_descriptor->name,
+	                 "Macintosh HD",
+	                13 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	logical_volume_descriptor->name_size = 13;
 

@@ -313,6 +313,8 @@ int fvde_test_metadata_read_type_0x0011(
 	libcerror_error_t *error       = NULL;
 	libfvde_io_handle_t *io_handle = NULL;
 	libfvde_metadata_t *metadata   = NULL;
+	void *memcpy_result            = NULL;
+	void *memset_result            = NULL;
 	int result                     = 0;
 
 	/* Initialize test
@@ -356,10 +358,14 @@ int fvde_test_metadata_read_type_0x0011(
 
 	/* Prepare a valid type 0x0011 block payload
 	 */
-	memory_set(
-	 block_data,
-	 0,
-	 8128 );
+	memset_result = memory_set(
+	                 block_data,
+	                 0,
+	                8128 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	byte_stream_copy_from_uint32_little_endian(
 	 block_data,
@@ -393,10 +399,14 @@ int fvde_test_metadata_read_type_0x0011(
 	 &( block_data[ 256 + 40 ] ),
 	 ( (uint64_t) 2 << 48 ) | 20 );
 
-	memory_copy(
-	 &( block_data[ 320 ] ),
-	 fvde_test_metadata_volume_group_plist_data1,
-	 358 );
+	memcpy_result = memory_copy(
+	                 &( block_data[ 320 ] ),
+	                 fvde_test_metadata_volume_group_plist_data1,
+	                358 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	/* Test regular cases
 	 */
@@ -993,6 +1003,8 @@ int fvde_test_metadata_read_file_io_handle(
 	libcerror_error_t *error         = NULL;
 	libfvde_io_handle_t *io_handle   = NULL;
 	libfvde_metadata_t *metadata     = NULL;
+	void *memcpy_result              = NULL;
+	void *memset_result              = NULL;
 	uint32_t calculated_checksum     = 0;
 	int result                       = 0;
 
@@ -1025,10 +1037,14 @@ int fvde_test_metadata_read_file_io_handle(
 
 	/* Prepare a valid 8192-byte metadata block of type 0x0011
 	 */
-	memory_set(
-	 block_data,
-	 0,
-	 8192 );
+	memset_result = memory_set(
+	                 block_data,
+	                 0,
+	                8192 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	byte_stream_copy_from_uint32_little_endian(
 	 &( block_data[ 4 ] ),
@@ -1072,10 +1088,14 @@ int fvde_test_metadata_read_file_io_handle(
 	 &( block_data[ 64 + 184 ] ),
 	 0 );
 
-	memory_copy(
-	 &( block_data[ 64 + 320 ] ),
-	 fvde_test_metadata_volume_group_plist_data1,
-	 358 );
+	memcpy_result = memory_copy(
+	                 &( block_data[ 64 + 320 ] ),
+	                 fvde_test_metadata_volume_group_plist_data1,
+	                358 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	result = libfvde_checksum_calculate_weak_crc32(
 	          &calculated_checksum,

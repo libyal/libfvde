@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #endif
 
+#include "fvde_test_function_hooks.h"
 #include "fvde_test_libcerror.h"
 #include "fvde_test_libfvde.h"
 #include "fvde_test_macros.h"
@@ -70,10 +71,60 @@ int fvde_test_notify_set_stream(
 	 "error",
 	 error );
 
+#if defined( FVDE_TEST_FUNCTION_HOOKS )
 	/* Test error cases
 	 */
-/* TODO test libcnotify_stream_set failure
- */
+	result = libfvde_notify_stream_open(
+	          "notify_stream.log",
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	fvde_test_fclose_attempts_before_fail = 0;
+
+	result = libfvde_notify_set_stream(
+	          NULL,
+	          &error );
+
+	if( fvde_test_fclose_attempts_before_fail != -1 )
+	{
+		fvde_test_fclose_attempts_before_fail = -1;
+	}
+	else
+	{
+		FVDE_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FVDE_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Close the stream left open by the failed close attempt
+	 */
+	result = libfvde_notify_stream_close(
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* defined( FVDE_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 
@@ -176,10 +227,59 @@ int fvde_test_notify_stream_close(
 	 "error",
 	 error );
 
+#if defined( FVDE_TEST_FUNCTION_HOOKS )
 	/* Test error cases
 	 */
-/* TODO test libcnotify_stream_close failure
- */
+	result = libfvde_notify_stream_open(
+	          "notify_stream.log",
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	fvde_test_fclose_attempts_before_fail = 0;
+
+	result = libfvde_notify_stream_close(
+	          &error );
+
+	if( fvde_test_fclose_attempts_before_fail != -1 )
+	{
+		fvde_test_fclose_attempts_before_fail = -1;
+	}
+	else
+	{
+		FVDE_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FVDE_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Close the stream left open by the failed close attempt
+	 */
+	result = libfvde_notify_stream_close(
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* defined( FVDE_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 

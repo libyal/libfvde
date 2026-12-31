@@ -2791,13 +2791,19 @@ int fvde_test_volume_pack_encrypted_block(
 	uint8_t tweak_value[ 16 ];
 
 	libcerror_error_t *error = NULL;
+	void *memcpy_result      = NULL;
+	void *memset_result      = NULL;
 	uint32_t checksum        = 0;
 	int result               = 0;
 
-	memory_set(
-	 plain_block,
-	 0,
-	 8192 );
+	memset_result = memory_set(
+	                 plain_block,
+	                 0,
+	                 8192 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	byte_stream_copy_from_uint32_little_endian(
 	 &( plain_block[ 4 ] ),
@@ -2826,10 +2832,14 @@ int fvde_test_volume_pack_encrypted_block(
 	if( ( payload_data != NULL )
 	 && ( payload_data_size > 0 ) )
 	{
-		memory_copy(
-		 &( plain_block[ 64 ] ),
-		 payload_data,
-		 payload_data_size );
+		memcpy_result = memory_copy(
+		                 &( plain_block[ 64 ] ),
+		                 payload_data,
+		                 payload_data_size );
+
+		FVDE_TEST_ASSERT_IS_NOT_NULL(
+		 "memcpy_result",
+		 memcpy_result );
 	}
 	result = libfvde_checksum_calculate_weak_crc32(
 	          &checksum,
@@ -2847,10 +2857,14 @@ int fvde_test_volume_pack_encrypted_block(
 	 plain_block,
 	 checksum );
 
-	memory_set(
-	 tweak_value,
-	 0,
-	 16 );
+	memset_result = memory_set(
+	                 tweak_value,
+	                 0,
+	                 16 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	byte_stream_copy_from_uint64_little_endian(
 	 tweak_value,
@@ -2923,7 +2937,7 @@ int fvde_test_volume_synthetic_operations(
 		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
-	const char *vg_plist =
+	const char *vg_plist                         =
 		"<dict>"
 		"<key>com.apple.corestorage.lvg.uuid</key>"
 		"<string>ACC53457-40D1-417C-958A-DC6A04CFCBBB</string>"
@@ -2932,7 +2946,7 @@ int fvde_test_volume_synthetic_operations(
 		"<key>com.apple.corestorage.lvg.physicalVolumes</key>"
 		"<array><string>22C4D8F2-2B3A-4C37-85CB-BF1A8B9B4C6E</string></array>"
 		"</dict>";
-	const char *lv_plist =
+	const char *lv_plist                         =
 		"<dict>"
 		"<key>com.apple.corestorage.lv.familyUUID</key>"
 		"<string>0882C424-AA13-4B4C-B384-3959C4559B67</string>"
@@ -2959,6 +2973,8 @@ int fvde_test_volume_synthetic_operations(
 	libfvde_volume_group_t *volume_group         = NULL;
 	libfvde_volume_t *volume                     = NULL;
 	uint8_t *image_data                          = NULL;
+	void *memcpy_result                          = NULL;
+	void *memset_result                          = NULL;
 	size64_t size                                = 0;
 	size_t lv_plist_size                         = 0;
 	size_t vg_plist_size                         = 0;
@@ -2967,8 +2983,8 @@ int fvde_test_volume_synthetic_operations(
 	uint32_t checksum                            = 0;
 	uint32_t encryption_method                   = 0;
 	int entry_index                              = 0;
-	int number_of_volumes                    = 0;
-	int result                               = 0;
+	int number_of_volumes                        = 0;
+	int result                                   = 0;
 
 	/* Allocate 64 KB synthetic CoreStorage image
 	 */
@@ -2979,17 +2995,25 @@ int fvde_test_volume_synthetic_operations(
 	 "image_data",
 	 image_data );
 
-	memory_set(
-	 image_data,
-	 0,
-	 65536 );
+	memset_result = memory_set(
+	                 image_data,
+	                 0,
+	                 65536 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	/* 1. Volume header at offset 0 (512 bytes)
 	 */
-	memory_copy(
-	 image_data,
-	 volume_header_template,
-	 512 );
+	memcpy_result = memory_copy(
+	                 image_data,
+	                 volume_header_template,
+	                 512 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	byte_stream_copy_from_uint64_little_endian(
 	 &( image_data[ 64 ] ),
@@ -3087,10 +3111,14 @@ int fvde_test_volume_synthetic_operations(
 	vg_plist_size = narrow_string_length(
 	                 vg_plist ) + 1;
 
-	memory_copy(
-	 &( image_data[ 4096 + 64 + 320 ] ),
-	 vg_plist,
-	 vg_plist_size );
+	memcpy_result = memory_copy(
+	                 &( image_data[ 4096 + 64 + 320 ] ),
+	                 vg_plist,
+	                 vg_plist_size );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	result = libfvde_checksum_calculate_weak_crc32(
 	          &checksum,
@@ -3137,10 +3165,14 @@ int fvde_test_volume_synthetic_operations(
 
 	/* Block 0: type 0x0105 (1 LV descriptor, object_identifier = 10)
 	 */
-	memory_set(
-	 block_0x0105,
-	 0,
-	 32 );
+	memset_result = memory_set(
+	                 block_0x0105,
+	                 0,
+	                 32 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	byte_stream_copy_from_uint32_little_endian(
 	 &( block_0x0105[ 0 ] ),
@@ -3165,10 +3197,14 @@ int fvde_test_volume_synthetic_operations(
 
 	/* Block 1: type 0x001a (LV metadata plist for object_identifier = 10)
 	 */
-	memory_set(
-	 block_0x001a,
-	 0,
-	 512 );
+	memset_result = memory_set(
+	                 block_0x001a,
+	                 0,
+	                 512 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	lv_plist_size = narrow_string_length(
 	                 lv_plist ) + 1;
@@ -3193,10 +3229,14 @@ int fvde_test_volume_synthetic_operations(
 	 &( block_0x001a[ 68 ] ),
 	 (uint32_t) lv_plist_size );
 
-	memory_copy(
-	 &( block_0x001a[ 120 ] ),
-	 lv_plist,
-	 lv_plist_size );
+	memcpy_result = memory_copy(
+	                 &( block_0x001a[ 120 ] ),
+	                 lv_plist,
+	                 lv_plist_size );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	result = fvde_test_volume_pack_encrypted_block(
 	          &( image_data[ 16384 ] ),
@@ -3213,10 +3253,14 @@ int fvde_test_volume_synthetic_operations(
 
 	/* Block 2: type 0x0305 (1 segment: logical block 0 -> physical block 12, 1 block)
 	 */
-	memory_set(
-	 block_0x0305,
-	 0,
-	 64 );
+	memset_result = memory_set(
+	                 block_0x0305,
+	                 0,
+	                 64 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	byte_stream_copy_from_uint32_little_endian(
 	 &( block_0x0305[ 0 ] ),
@@ -3796,6 +3840,7 @@ int fvde_test_volume_keys_and_plist(
 	libbfio_handle_t *file_io_handle = NULL;
 	libcerror_error_t *error         = NULL;
 	libfvde_volume_t *volume         = NULL;
+	void *memset_result              = NULL;
 	int result                       = 0;
 
 	/* Initialize test
@@ -4016,10 +4061,14 @@ int fvde_test_volume_keys_and_plist(
 
 	/* Test read_encrypted_root_plist_file_io_handle
 	 */
-	memory_set(
-	 plist_data,
-	 0x41,
-	 64 );
+	memset_result = memory_set(
+	                 plist_data,
+	                 0x41,
+	                 64 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	result = libbfio_memory_range_initialize(
 	          &file_io_handle,
@@ -4214,6 +4263,1657 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfvde_volume_open_physical_volume_files function
+ * Returns 1 if successful or 0 if not
+ */
+int fvde_test_volume_open_physical_volume_files(
+     const system_character_t *source )
+{
+	char narrow_source[ 256 ];
+	char *filenames[ 2 ];
+
+	libcerror_error_t *error             = NULL;
+	libfvde_volume_t *volume             = NULL;
+	libfvde_volume_group_t *volume_group = NULL;
+	int result                           = 0;
+
+	/* Initialize test
+	 */
+	result = fvde_test_get_narrow_source(
+	          source,
+	          narrow_source,
+	          256,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfvde_volume_initialize(
+	          &volume,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "volume",
+	 volume );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfvde_volume_open(
+	          volume,
+	          narrow_source,
+	          LIBFVDE_OPEN_READ,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	filenames[ 0 ] = narrow_source;
+	filenames[ 1 ] = narrow_source;
+
+	result = libfvde_volume_open_physical_volume_files(
+	          volume,
+	          filenames,
+	          0,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_volume_open_physical_volume_files(
+	          volume,
+	          filenames,
+	          2,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	filenames[ 0 ] = NULL;
+
+	result = libfvde_volume_open_physical_volume_files(
+	          volume,
+	          filenames,
+	          1,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	filenames[ 0 ] = "fvde_test_nonexistent_physical_volume.raw";
+
+	result = libfvde_volume_open_physical_volume_files(
+	          volume,
+	          filenames,
+	          1,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test regular cases
+	 */
+	filenames[ 0 ] = narrow_source;
+
+	result = libfvde_volume_open_physical_volume_files(
+	          volume,
+	          filenames,
+	          1,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test already opened error case
+	 */
+	result = libfvde_volume_open_physical_volume_files(
+	          volume,
+	          filenames,
+	          1,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test volume group retrieval
+	 */
+	result = libfvde_volume_get_volume_group(
+	          volume,
+	          &volume_group,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "volume_group",
+	 volume_group );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfvde_volume_group_free(
+	          &volume_group,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "volume_group",
+	 volume_group );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Clean up
+	 */
+	result = libfvde_volume_close(
+	          volume,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfvde_volume_free(
+	          &volume,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "volume",
+	 volume );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test volume open with pre-set keys and passwords
+	 */
+	result = libfvde_volume_initialize(
+	          &volume,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "volume",
+	 volume );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfvde_volume_set_keys(
+	          volume,
+	          (uint8_t *) "0123456789abcdef",
+	          16,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfvde_volume_set_utf8_password(
+	          volume,
+	          (uint8_t *) "password",
+	          8,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfvde_volume_set_utf8_recovery_password(
+	          volume,
+	          (uint8_t *) "recovery",
+	          8,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfvde_volume_open(
+	          volume,
+	          narrow_source,
+	          LIBFVDE_OPEN_READ,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfvde_volume_close(
+	          volume,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfvde_volume_free(
+	          &volume,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "volume",
+	 volume );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( volume_group != NULL )
+	{
+		libfvde_volume_group_free(
+		 &volume_group,
+		 NULL );
+	}
+	if( volume != NULL )
+	{
+		libfvde_volume_free(
+		 &volume,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+
+/* Tests the libfvde_volume_open_physical_volume_files_wide function
+ * Returns 1 if successful or 0 if not
+ */
+int fvde_test_volume_open_physical_volume_files_wide(
+     const system_character_t *source )
+{
+	wchar_t wide_source[ 256 ];
+	wchar_t *filenames[ 2 ];
+
+	libcerror_error_t *error = NULL;
+	libfvde_volume_t *volume = NULL;
+	int result               = 0;
+
+	/* Initialize test
+	 */
+	result = fvde_test_get_wide_source(
+	          source,
+	          wide_source,
+	          256,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfvde_volume_initialize(
+	          &volume,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "volume",
+	 volume );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfvde_volume_open_wide(
+	          volume,
+	          wide_source,
+	          LIBFVDE_OPEN_READ,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	filenames[ 0 ] = wide_source;
+	filenames[ 1 ] = wide_source;
+
+	result = libfvde_volume_open_physical_volume_files_wide(
+	          volume,
+	          filenames,
+	          0,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	filenames[ 0 ] = NULL;
+
+	result = libfvde_volume_open_physical_volume_files_wide(
+	          volume,
+	          filenames,
+	          1,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	filenames[ 0 ] = L"fvde_test_nonexistent_physical_volume.raw";
+
+	result = libfvde_volume_open_physical_volume_files_wide(
+	          volume,
+	          filenames,
+	          1,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test regular cases
+	 */
+	filenames[ 0 ] = wide_source;
+
+	result = libfvde_volume_open_physical_volume_files_wide(
+	          volume,
+	          filenames,
+	          1,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test already opened error case
+	 */
+	result = libfvde_volume_open_physical_volume_files_wide(
+	          volume,
+	          filenames,
+	          1,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfvde_volume_close(
+	          volume,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfvde_volume_free(
+	          &volume,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "volume",
+	 volume );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( volume != NULL )
+	{
+		libfvde_volume_free(
+		 &volume,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+
+/* Tests the libfvde_volume_read_encrypted_root_plist functions
+ * Returns 1 if successful or 0 if not
+ */
+int fvde_test_volume_read_encrypted_root_plist(
+     const system_character_t *source )
+{
+	char narrow_source[ 256 ];
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+	wchar_t wide_source[ 256 ];
+#endif
+
+	libcerror_error_t *error = NULL;
+	libfvde_volume_t *volume = NULL;
+	int result               = 0;
+
+	/* Initialize test
+	 */
+	result = fvde_test_get_narrow_source(
+	          source,
+	          narrow_source,
+	          256,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+	result = fvde_test_get_wide_source(
+	          source,
+	          wide_source,
+	          256,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif
+
+	result = libfvde_volume_initialize(
+	          &volume,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "volume",
+	 volume );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfvde_volume_read_encrypted_root_plist(
+	          volume,
+	          "",
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_volume_read_encrypted_root_plist(
+	          volume,
+	          "fvde_test_nonexistent_plist.wipekey",
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test regular cases (including overwriting existing plist)
+	 */
+	result = libfvde_volume_read_encrypted_root_plist(
+	          volume,
+	          narrow_source,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfvde_volume_read_encrypted_root_plist(
+	          volume,
+	          narrow_source,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+
+	/* Test wide error cases
+	 */
+	result = libfvde_volume_read_encrypted_root_plist_wide(
+	          volume,
+	          L"",
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_volume_read_encrypted_root_plist_wide(
+	          volume,
+	          L"fvde_test_nonexistent_plist.wipekey",
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test wide regular case
+	 */
+	result = libfvde_volume_read_encrypted_root_plist_wide(
+	          volume,
+	          wide_source,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+
+	/* Clean up
+	 */
+	result = libfvde_volume_free(
+	          &volume,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "volume",
+	 volume );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( volume != NULL )
+	{
+		libfvde_volume_free(
+		 &volume,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfvde_volume_get_volume_group function
+ * Returns 1 if successful or 0 if not
+ */
+int fvde_test_volume_get_volume_group(
+     libfvde_volume_t *volume )
+{
+	libcerror_error_t *error             = NULL;
+	libfvde_volume_group_t *volume_group = NULL;
+	int result                           = 0;
+
+	/* Test regular cases
+	 */
+	result = libfvde_volume_get_volume_group(
+	          volume,
+	          &volume_group,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "volume_group",
+	 volume_group );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfvde_volume_get_volume_group(
+	          NULL,
+	          &volume_group,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_volume_get_volume_group(
+	          volume,
+	          NULL,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_volume_get_volume_group(
+	          volume,
+	          &volume_group,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfvde_volume_group_free(
+	          &volume_group,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "volume_group",
+	 volume_group );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( volume_group != NULL )
+	{
+		libfvde_volume_group_free(
+		 &volume_group,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the deprecated libfvde_volume_unlock, libfvde_volume_get_size,
+ * libfvde_volume_get_encryption_method, and identifier functions
+ * Returns 1 if successful or 0 if not
+ */
+int fvde_test_volume_legacy_getters(
+     libfvde_volume_t *volume )
+{
+	uint8_t uuid_data[ 16 ];
+
+	libcerror_error_t *error   = NULL;
+	size64_t size              = 0;
+	uint32_t encryption_method = 0;
+	int result                 = 0;
+
+	/* Test libfvde_volume_unlock
+	 */
+	result = libfvde_volume_unlock(
+	          volume,
+	          &error );
+
+	FVDE_TEST_ASSERT_NOT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfvde_volume_unlock(
+	          NULL,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libfvde_volume_get_size
+	 */
+	result = libfvde_volume_get_size(
+	          volume,
+	          &size,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfvde_volume_get_size(
+	          NULL,
+	          &size,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_volume_get_size(
+	          volume,
+	          NULL,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libfvde_volume_get_encryption_method
+	 */
+	result = libfvde_volume_get_encryption_method(
+	          volume,
+	          &encryption_method,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfvde_volume_get_encryption_method(
+	          NULL,
+	          &encryption_method,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_volume_get_encryption_method(
+	          volume,
+	          NULL,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libfvde_volume_get_logical_volume_identifier
+	 */
+	result = libfvde_volume_get_logical_volume_identifier(
+	          volume,
+	          uuid_data,
+	          16,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfvde_volume_get_logical_volume_identifier(
+	          NULL,
+	          uuid_data,
+	          16,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libfvde_volume_get_logical_volume_group_identifier
+	 */
+	result = libfvde_volume_get_logical_volume_group_identifier(
+	          volume,
+	          uuid_data,
+	          16,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfvde_volume_get_logical_volume_group_identifier(
+	          NULL,
+	          uuid_data,
+	          16,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libfvde_volume_get_physical_volume_identifier
+	 */
+	result = libfvde_volume_get_physical_volume_identifier(
+	          volume,
+	          uuid_data,
+	          16,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfvde_volume_get_physical_volume_identifier(
+	          NULL,
+	          uuid_data,
+	          16,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+#if defined( __GNUC__ ) && !defined( LIBFVDE_DLL_IMPORT )
+
+/* Tests internal physical volume open error cases
+ * Returns 1 if successful or 0 if not
+ */
+int fvde_test_volume_open_physical_volume_file_internal(
+     void )
+{
+	libbfio_handle_t *file_io_handle           = NULL;
+	libbfio_pool_t *file_io_pool               = NULL;
+	libcerror_error_t *error                   = NULL;
+	libfvde_internal_volume_t *internal_volume = NULL;
+	libfvde_volume_t *volume                   = NULL;
+	int result                                 = 0;
+
+	/* Initialize test
+	 */
+	result = libfvde_volume_initialize(
+	          &volume,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "volume",
+	 volume );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	internal_volume = (libfvde_internal_volume_t *) volume;
+
+	result = libbfio_pool_initialize(
+	          &file_io_pool,
+	          1,
+	          0,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_pool",
+	 file_io_pool );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases for libfvde_internal_volume_open_physical_volume_file
+	 */
+	result = libfvde_internal_volume_open_physical_volume_file(
+	          NULL,
+	          file_io_pool,
+	          0,
+	          "test",
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_internal_volume_open_physical_volume_file(
+	          internal_volume,
+	          file_io_pool,
+	          0,
+	          NULL,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+
+	/* Test error cases for libfvde_internal_volume_open_physical_volume_file_wide
+	 */
+	result = libfvde_internal_volume_open_physical_volume_file_wide(
+	          NULL,
+	          file_io_pool,
+	          0,
+	          L"test",
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_internal_volume_open_physical_volume_file_wide(
+	          internal_volume,
+	          file_io_pool,
+	          0,
+	          NULL,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+
+	/* Test error cases for libfvde_internal_volume_open_physical_volume_file_io_handle
+	 */
+	result = libfvde_internal_volume_open_physical_volume_file_io_handle(
+	          NULL,
+	          file_io_pool,
+	          0,
+	          file_io_handle,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	internal_volume->access_flags = 0;
+
+	result = libfvde_internal_volume_open_physical_volume_file_io_handle(
+	          internal_volume,
+	          file_io_pool,
+	          0,
+	          file_io_handle,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	internal_volume->access_flags = LIBFVDE_ACCESS_FLAG_WRITE;
+
+	result = libfvde_internal_volume_open_physical_volume_file_io_handle(
+	          internal_volume,
+	          file_io_pool,
+	          0,
+	          file_io_handle,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	internal_volume->access_flags = LIBFVDE_ACCESS_FLAG_READ;
+
+	result = libfvde_internal_volume_open_physical_volume_file_io_handle(
+	          internal_volume,
+	          file_io_pool,
+	          0,
+	          NULL,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error cases for libfvde_internal_volume_open_read
+	 */
+	result = libfvde_internal_volume_open_read(
+	          NULL,
+	          file_io_handle,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_internal_volume_open_read_physical_volume_files(
+	          NULL,
+	          file_io_pool,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvde_internal_volume_open_read_physical_volume_files(
+	          internal_volume,
+	          file_io_pool,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libfvde_volume_open and open_wide on non-existent file
+	 */
+	result = libfvde_volume_open(
+	          volume,
+	          "fvde_test_nonexistent_volume.raw",
+	          LIBFVDE_OPEN_READ,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+
+	result = libfvde_volume_open_wide(
+	          volume,
+	          L"fvde_test_nonexistent_volume.raw",
+	          LIBFVDE_OPEN_READ,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+
+	/* Test libfvde_volume_open_file_io_handle on invalid data
+	 */
+	result = libbfio_memory_range_initialize(
+	          &file_io_handle,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_memory_range_set(
+	          file_io_handle,
+	          (uint8_t *) "not a valid corestorage volume",
+	          30,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfvde_volume_open_file_io_handle(
+	          volume,
+	          file_io_handle,
+	          LIBFVDE_OPEN_READ,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libbfio_handle_free(
+	          &file_io_handle,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test error cases for libfvde_volume_get_volume_group and legacy getters on closed volume
+	 */
+	result = libfvde_volume_unlock(
+	          volume,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FVDE_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libbfio_pool_free(
+	          &file_io_pool,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "file_io_pool",
+	 file_io_pool );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfvde_volume_free(
+	          &volume,
+	          &error );
+
+	FVDE_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "volume",
+	 volume );
+
+	FVDE_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( file_io_pool != NULL )
+	{
+		libbfio_pool_free(
+		 &file_io_pool,
+		 NULL );
+	}
+	if( volume != NULL )
+	{
+		libfvde_volume_free(
+		 &volume,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#endif /* defined( __GNUC__ ) && !defined( LIBFVDE_DLL_IMPORT ) */
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -4313,6 +6013,10 @@ int main(
 	FVDE_TEST_RUN(
 	 "libfvde_volume_synthetic_operations",
 	 fvde_test_volume_synthetic_operations );
+
+	FVDE_TEST_RUN(
+	 "libfvde_internal_volume_open_physical_volume_file",
+	 fvde_test_volume_open_physical_volume_file_internal );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFVDE_DLL_IMPORT ) */
 
@@ -4424,6 +6128,25 @@ int main(
 		 source,
 		 option_password );
 
+		FVDE_TEST_RUN_WITH_ARGS(
+		 "libfvde_volume_open_physical_volume_files",
+		 fvde_test_volume_open_physical_volume_files,
+		 source );
+
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+
+		FVDE_TEST_RUN_WITH_ARGS(
+		 "libfvde_volume_open_physical_volume_files_wide",
+		 fvde_test_volume_open_physical_volume_files_wide,
+		 source );
+
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+
+		FVDE_TEST_RUN_WITH_ARGS(
+		 "libfvde_volume_read_encrypted_root_plist",
+		 fvde_test_volume_read_encrypted_root_plist,
+		 source );
+
 	}
 	if( result != 0 )
 	{
@@ -4453,11 +6176,15 @@ int main(
 		 fvde_test_volume_signal_abort,
 		 volume );
 
-#if defined( __GNUC__ ) && !defined( LIBFVDE_DLL_IMPORT )
+		FVDE_TEST_RUN_WITH_ARGS(
+		 "libfvde_volume_get_volume_group",
+		 fvde_test_volume_get_volume_group,
+		 volume );
 
-		/* TODO: add tests for libfvde_internal_volume_open_read */
-
-#endif /* defined( __GNUC__ ) && !defined( LIBFVDE_DLL_IMPORT ) */
+		FVDE_TEST_RUN_WITH_ARGS(
+		 "libfvde_volume_legacy_getters",
+		 fvde_test_volume_legacy_getters,
+		 volume );
 
 		FVDE_TEST_RUN_WITH_ARGS(
 		 "libfvde_volume_is_locked",
@@ -4494,10 +6221,6 @@ int main(
 		 fvde_test_volume_get_logical_volume_encryption_method,
 		 volume );
 
-		/* TODO: add tests for libfvde_volume_get_logical_volume_identifier */
-
-		/* TODO: add tests for libfvde_volume_get_logical_volume_group_identifier */
-
 		FVDE_TEST_RUN_WITH_ARGS(
 		 "libfvde_volume_get_physical_volume_size",
 		 fvde_test_volume_get_physical_volume_size,
@@ -4507,28 +6230,6 @@ int main(
 		 "libfvde_volume_get_physical_volume_encryption_method",
 		 fvde_test_volume_get_physical_volume_encryption_method,
 		 volume );
-
-		/* TODO: add tests for libfvde_volume_get_physical_volume_identifier */
-
-		/* TODO: add tests for libfvde_volume_set_keys */
-
-		/* TODO: add tests for libfvde_volume_set_utf8_password */
-
-		/* TODO: add tests for libfvde_volume_set_utf16_password */
-
-		/* TODO: add tests for libfvde_volume_set_utf8_recovery_password */
-
-		/* TODO: add tests for libfvde_volume_set_utf16_recovery_password */
-
-		/* TODO: add tests for libfvde_volume_read_encrypted_root_plist */
-
-#if defined( HAVE_WIDE_CHARACTER_TYPE )
-
-		/* TODO: add tests for libfvde_volume_read_encrypted_root_plist_wide */
-
-#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
-
-		/* TODO: add tests for libfvde_volume_read_encrypted_root_plist_file_io_handle */
 
 		/* Clean up
 		 */

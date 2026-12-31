@@ -157,9 +157,9 @@ int main( int argc, char * const argv[] )
 
 		goto on_error;
 	}
-        if( fvdetools_output_initialize(
-             _IONBF,
-             &error ) != 1 )
+	if( fvdetools_output_initialize(
+	     _IONBF,
+	     &error ) != 1 )
 	{
 		fprintf(
 		 stderr,

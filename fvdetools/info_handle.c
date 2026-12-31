@@ -445,7 +445,7 @@ int info_handle_set_key(
 	}
 	if( libuna_base16_stream_copy_to_byte_stream(
 	     (uint8_t *) string,
-	     string_length,
+	     string_length * sizeof( system_character_t ),
 	     info_handle->key_data,
 	     16,
 	     base16_variant,
@@ -1483,7 +1483,7 @@ int info_handle_physical_volume_fprint(
      libfvde_physical_volume_t *physical_volume,
      libcerror_error_t **error )
 {
-        system_character_t byte_size_string[ 16 ];
+	system_character_t byte_size_string[ 16 ];
 	uint8_t uuid_data[ 16 ];
 
 	static char *function      = "info_handle_physical_volume_fprint";
@@ -1631,7 +1631,7 @@ int info_handle_logical_volume_fprint(
      libfvde_logical_volume_t *logical_volume,
      libcerror_error_t **error )
 {
-        system_character_t byte_size_string[ 16 ];
+	system_character_t byte_size_string[ 16 ];
 	uint8_t uuid_data[ 16 ];
 
 	system_character_t *value_string = NULL;
